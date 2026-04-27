@@ -1429,9 +1429,6 @@ const Dashboard = ({ go }) => {
             <div className="text-xs text-inkFaint mt-1">3/13 → today</div>
           </div>
           <div>
-            <div className="label mb-1">Until DAT</div>
-            <div className="font-display text-4xl text-ink leading-none">{daysToDAT}</div>
-            <div className="text-xs text-inkFaint mt-1">{s.role === 'ria' ? 'Your retake' : `${s.partnerName}'s retake`}</div>
           </div>
         </div>
 
@@ -1641,12 +1638,6 @@ const DATSupportCard = () => {
       <div className="flex items-start gap-3">
         <div className="text-2xl">📚</div>
         <div className="flex-1">
-          <div className="font-serif text-lg text-ink leading-tight">
-            {isMine
-              ? (days === 0 ? 'Today is your DAT.' : days === 1 ? 'Your DAT is tomorrow.' : `${days} days until your DAT.`)
-              : (days === 0 ? `Today is ${p}'s DAT.` : days === 1 ? `${p}'s DAT is tomorrow.` : `${days} days until ${p}'s DAT.`)
-            }
-          </div>
           <div className="text-sm text-inkSoft mt-1">
             {isMine
               ? (days === 0 ? 'You\'ve done the work. Trust it. Breathe.' :
