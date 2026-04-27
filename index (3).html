@@ -1,0 +1,3511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F8F4EA">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Sanctuary</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..700,30..100&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            paper: '#F8F4EA',
+            paperElev: '#FDFAF2',
+            ink: '#1F1812',
+            inkSoft: '#5C4F42',
+            inkFaint: '#9A8B7A',
+            gold: '#B5895C',
+            goldSoft: '#E5D5B7',
+            rose: '#B07370',
+            roseSoft: '#E8D4D2',
+            sage: '#8FA68E',
+            sageSoft: '#DCE5DA',
+            line: '#E8DFD0',
+          }
+        }
+      }
+    }
+  </script>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --paper: #F8F4EA;
+      --paper-elev: #FDFAF2;
+      --ink: #1F1812;
+      --ink-soft: #5C4F42;
+      --ink-faint: #9A8B7A;
+      --gold: #B5895C;
+      --gold-soft: #E5D5B7;
+      --rose: #B07370;
+      --rose-soft: #E8D4D2;
+      --sage: #8FA68E;
+      --sage-soft: #DCE5DA;
+      --line: #E8DFD0;
+      --shadow-soft: 0 1px 2px rgba(31, 24, 18, 0.04), 0 4px 16px rgba(31, 24, 18, 0.04);
+      --shadow-warm: 0 2px 8px rgba(181, 137, 92, 0.08), 0 8px 24px rgba(31, 24, 18, 0.06);
+    }
+
+    * { -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-feature-settings: 'ss01', 'cv11';
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      background-image:
+        radial-gradient(at 0% 0%, rgba(181, 137, 92, 0.04) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(176, 115, 112, 0.04) 0px, transparent 50%);
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    .font-serif { font-family: 'Fraunces', Georgia, serif; }
+    .font-display {
+      font-family: 'Fraunces', Georgia, serif;
+      font-variation-settings: 'opsz' 144, 'SOFT' 50;
+      letter-spacing: -0.02em;
+    }
+
+    .grain::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.025;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' /%3E%3C/svg%3E");
+    }
+
+    .card {
+      background: var(--paper-elev);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+    }
+
+    .card-warm {
+      background: linear-gradient(180deg, #FDFAF2 0%, #FAF5E8 100%);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow-warm);
+    }
+
+    .ornament {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--gold);
+    }
+    .ornament::before, .ornament::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--line), transparent);
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: 500;
+      font-size: 14px;
+      letter-spacing: 0.01em;
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover { background: #2A2018; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      color: var(--ink-soft);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+    .btn-ghost:hover { background: rgba(181, 137, 92, 0.08); color: var(--ink); }
+
+    .btn-gold {
+      background: var(--gold);
+      color: white;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: 500;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+    .btn-gold:hover { background: #A47A4D; }
+
+    .input {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 14px;
+      width: 100%;
+      font-size: 15px;
+      color: var(--ink);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      font-family: inherit;
+    }
+    .input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(181, 137, 92, 0.12);
+    }
+    .input::placeholder { color: var(--ink-faint); }
+
+    textarea.input {
+      resize: vertical;
+      min-height: 80px;
+      line-height: 1.6;
+    }
+
+    .label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--gold-soft);
+      color: #6B4F2E;
+    }
+    .pill-rose { background: var(--rose-soft); color: #6B3735; }
+    .pill-sage { background: var(--sage-soft); color: #4A5C49; }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 4px;
+      flex: 1;
+      color: var(--ink-faint);
+      transition: color 0.2s ease;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+    .nav-tab.active { color: var(--gold); }
+    .nav-tab svg { width: 22px; height: 22px; }
+
+    .checkbox-luxe {
+      width: 22px; height: 22px;
+      border: 1.5px solid var(--line);
+      border-radius: 6px;
+      background: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .checkbox-luxe.checked {
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+    .checkbox-luxe.checked svg { color: white; }
+    .checkbox-luxe.broken {
+      background: var(--rose);
+      border-color: var(--rose);
+    }
+
+    .scroll-area::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-area::-webkit-scrollbar-track { background: transparent; }
+    .scroll-area::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) backwards; }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(181, 137, 92, 0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(181, 137, 92, 0); }
+    }
+    .glow { animation: glow 2s ease-in-out infinite; }
+
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+    .safe-top { padding-top: env(safe-area-inset-top); }
+
+    .ink-bleed {
+      background-image: linear-gradient(180deg, var(--ink) 0%, #2A1F15 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .underline-hand {
+      background-image: linear-gradient(transparent 60%, rgba(181, 137, 92, 0.25) 60%, rgba(181, 137, 92, 0.25) 90%, transparent 90%);
+      background-size: 100% 100%;
+      padding: 0 2px;
+    }
+
+    .quote-mark {
+      font-family: 'Fraunces', serif;
+      font-size: 4rem;
+      line-height: 0;
+      vertical-align: -2.5rem;
+      color: var(--gold);
+      font-weight: 300;
+      margin-right: 4px;
+    }
+
+    .heart-loader {
+      display: inline-block;
+      width: 32px; height: 32px;
+      border: 2px solid var(--gold-soft);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Day strip */
+    .day-cell {
+      width: 42px; height: 56px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      border-radius: 10px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .day-cell.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .day-cell.today:not(.active) {
+      border: 1px solid var(--gold);
+      color: var(--gold);
+    }
+    .day-cell.has-data:not(.active)::after {
+      content: '';
+      width: 4px; height: 4px;
+      background: var(--gold);
+      border-radius: 50%;
+      margin-top: 2px;
+    }
+
+    .ribbon {
+      position: absolute;
+      top: 0; right: 16px;
+      width: 22px; height: 30px;
+      background: var(--gold);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(31, 24, 18, 0.5);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+    }
+    .modal-sheet {
+      background: var(--paper-elev);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @media (min-width: 640px) {
+      .modal-sheet { border-radius: 16px; max-height: 85vh; }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(31, 24, 18, 0.2);
+      animation: toastIn 0.3s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 8px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* Streak flame */
+    .streak-num {
+      font-family: 'Fraunces', serif;
+      font-variation-settings: 'opsz' 144, 'wght' 400, 'SOFT' 100;
+      font-size: 56px;
+      line-height: 1;
+      color: var(--gold);
+    }
+
+    .field-radio {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: white;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .field-radio.selected {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    /* Hide scrollbar for horizontal scrolls but keep functional */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+
+    /* iOS bounce paper effect */
+    .scroll-paper {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel" data-type="module">
+const { useState, useEffect, useRef, useMemo, useCallback, createContext, useContext } = React;
+
+// ─────────────────────────────────────────────────────────────
+// CONSTANTS — built from the letter (To Ria, 3/13)
+// ─────────────────────────────────────────────────────────────
+
+const COMMITMENT_DATE = '2025-03-13'; // The day the letter was written
+const DAT_DEFAULT = '2025-05-15';      // Editable later
+
+const PILLARS = [
+  {
+    id: 'caring',
+    title: 'To listen, to soften',
+    subtitle: 'Caring',
+    color: 'rose',
+    quote: 'You should feel safer with me than anywhere else in the world.',
+    why: 'I let my temper take control while she broke down in front of me. She begged me to stop for her parents. I stayed and yelled. From now: when she hurts, my only job is to listen and provide comfort.',
+    promises: [
+      { id: 'c1', text: 'I listened without raising my voice today.' },
+      { id: 'c2', text: 'When my temper rose, I removed myself instead of staying to fight.' },
+      { id: 'c3', text: 'I prioritized her peace over being right.' },
+      { id: 'c4', text: 'I was a safe place for her thoughts, not a critic.' },
+      { id: 'c5', text: 'If she cried today, I held her — I did not flinch or freeze.' },
+    ]
+  },
+  {
+    id: 'respect',
+    title: 'To honor her in every room',
+    subtitle: 'Respect',
+    color: 'gold',
+    quote: 'I am done being a follower. My loyalty does not change because I am drinking or with friends.',
+    why: 'I socially dismissed her. I called other women hot. I followed the room instead of leading it. From now: she is the only one in the room. Her comfort is the night.',
+    promises: [
+      { id: 'r1', text: 'I did not call any other woman hot — not in word, not in thought.' },
+      { id: 'r2', text: 'I did not engage in stupid guy talk.' },
+      { id: 'r3', text: 'I gave my warmth to her, not the room.' },
+      { id: 'r4', text: 'I led — I did not follow Krish, Akash, or anyone.' },
+      { id: 'r5', text: 'I made it clear, without making it awkward, that she is the only one who matters.' },
+      { id: 'r6', text: 'I opened the car door, planned, anticipated — without a cue.' },
+    ]
+  },
+  {
+    id: 'beauty',
+    title: 'To make her feel beautiful',
+    subtitle: 'Insecurity',
+    color: 'rose',
+    quote: 'You are who I want, exactly as you are. My type isn\'t some skinny face — my type is you.',
+    why: 'She wore long sleeves around me. She thought I was passive about her. From now: I will be obsessed and I will say it. She will know.',
+    promises: [
+      { id: 'b1', text: 'I told her — clearly, specifically — that she is beautiful today.' },
+      { id: 'b2', text: 'I named one specific thing about her I love (face, body, presence, mind).' },
+      { id: 'b3', text: 'I did not glance, scan, or "check out" anyone today.' },
+      { id: 'b4', text: 'I held her in a way that made her feel wanted — not just present.' },
+    ]
+  },
+  {
+    id: 'trust',
+    title: 'To keep her sacred',
+    subtitle: 'Trust & Privacy',
+    color: 'gold',
+    quote: 'Your business is mine to protect. I will not shred another page out of our story.',
+    why: 'I was loose with my words. People know her in ways she never wanted them to. From now: her name, her stories, our private life — sealed.',
+    promises: [
+      { id: 't1', text: 'I did not share anything about us with anyone today.' },
+      { id: 't2', text: 'When tempted to vent, I went to her instead — or to my journal here.' },
+      { id: 't3', text: 'I defended her name in conversation today (or had no need to — but would have).' },
+      { id: 't4', text: 'I chose her privacy over my comfort.' },
+    ]
+  },
+  {
+    id: 'level',
+    title: 'To stay level',
+    subtitle: 'Patience & Stability',
+    color: 'sage',
+    quote: 'I am done flipping it on you. I am done being the person who gets defensive when things get hard.',
+    why: 'For 6 weeks she carried this alone. I called her feelings an inconvenience. I emotionally blackmailed her. From now: when she tells me, I just listen. No win. No twist.',
+    promises: [
+      { id: 'l1', text: 'When she expressed something hard, I listened — I did not retaliate.' },
+      { id: 'l2', text: 'I did not flip the conversation onto her or her tone.' },
+      { id: 'l3', text: 'I did not emotionally blackmail or twist words.' },
+      { id: 'l4', text: 'I was consistent today — the same man morning and night.' },
+      { id: 'l5', text: 'I worked on my patience deliberately (breath, pause, walk).' },
+    ]
+  },
+  {
+    id: 'peace',
+    title: 'To be her peace',
+    subtitle: 'Support & Presence',
+    color: 'sage',
+    quote: 'I am your peace, and forever will be the reason you die smiling.',
+    why: 'She is retaking her DAT in May. She has carried me. From now: I am her support system, not the distraction. I make her life easier, not harder.',
+    promises: [
+      { id: 'p1', text: 'I made her life easier today — not harder.' },
+      { id: 'p2', text: 'I supported her DAT prep (asked, checked in, gave her space, didn\'t add stress).' },
+      { id: 'p3', text: 'When out, I stayed within my limit — sober enough to be present.' },
+      { id: 'p4', text: 'I was available when she reached out.' },
+      { id: 'p5', text: 'I was the calm in her day, not the storm.' },
+    ]
+  },
+];
+
+const DEFAULT_HABITS = [
+  { id: 'mandir', name: 'Mandir', icon: '🕉', color: 'gold' },
+  { id: 'satsang', name: 'Satsang', icon: '📿', color: 'gold' },
+  { id: 'pray', name: 'Prayer / Meditation', icon: '🪔', color: 'gold' },
+  { id: 'school', name: 'School / Study', icon: '✎', color: 'sage' },
+  { id: 'work', name: 'Work / Career', icon: '⌘', color: 'sage' },
+  { id: 'workout', name: 'Workout', icon: '◈', color: 'sage' },
+  { id: 'read', name: 'Read', icon: '❦', color: 'sage' },
+  { id: 'sleep', name: 'Slept on time', icon: '☾', color: 'sage' },
+  { id: 'phone', name: 'No phone in bed', icon: '◯', color: 'sage' },
+  { id: 'limit', name: 'Stayed within limit (alcohol)', icon: '◇', color: 'rose' },
+];
+
+const MOOD_OPTIONS = [
+  { value: 1, emoji: '🌑', label: 'Heavy', tone: 'Reactive, distant, ashamed' },
+  { value: 2, emoji: '🌥', label: 'Off', tone: 'Tense, distracted, restless' },
+  { value: 3, emoji: '🌤', label: 'Steady', tone: 'Even, working at it' },
+  { value: 4, emoji: '☀️', label: 'Open', tone: 'Patient, present, kind' },
+  { value: 5, emoji: '🌟', label: 'Whole', tone: 'Connected, prayerful, whole' },
+];
+
+const PROMPTS_DAILY = [
+  'Was today better than yesterday — and how?',
+  'Where did I almost slip, and what pulled me back?',
+  'What did {p} carry today that I noticed without being told?',
+  'Was I {p}\'s peace today, or {p}\'s noise?',
+  'What did I do today that the person I am becoming would do?',
+  'What did I do today that the person I no longer want to be would do?',
+  'If {p} read this entry, would they feel seen by me?',
+  'What is one thing I am grateful for about {p} today — be specific.',
+  'Where did my ego show up, and what did I do with it?',
+  'Did I say what needed to be said, or did I swallow it?',
+];
+
+// ─────────────────────────────────────────────────────────────
+// UTILITIES
+// ─────────────────────────────────────────────────────────────
+
+const todayKey = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+};
+
+const dateKey = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+const daysBetween = (a, b) => {
+  const ms = new Date(b).getTime() - new Date(a).getTime();
+  return Math.floor(ms / (1000*60*60*24));
+};
+
+const formatLongDate = (d = new Date()) => {
+  const date = typeof d === 'string' ? new Date(d + 'T12:00:00') : d;
+  return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+};
+
+const formatShortDate = (d = new Date()) => {
+  const date = typeof d === 'string' ? new Date(d + 'T12:00:00') : d;
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+};
+
+const lastNDays = (n) => {
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    out.push(d);
+  }
+  return out;
+};
+
+const greetingFor = (name = '', d = new Date()) => {
+  const h = d.getHours();
+  const sfx = name ? `, ${name}.` : '.';
+  if (h < 5) return 'Late night' + sfx;
+  if (h < 12) return 'Good morning' + sfx;
+  if (h < 17) return 'Good afternoon' + sfx;
+  if (h < 21) return 'Good evening' + sfx;
+  return 'Late' + sfx;
+};
+
+const subgreetingFor = (partner = '', d = new Date()) => {
+  const h = d.getHours();
+  const them = partner || 'them';
+  if (h < 5) return 'Rest if you can. Tomorrow is another chance.';
+  if (h < 12) return `A new day to be the partner ${them} deserves.`;
+  if (h < 17) return `Stay present. ${them} is your priority.`;
+  if (h < 21) return 'Reflect. Was today better than yesterday?';
+  return 'Close the day with honesty.';
+};
+
+const seededPick = (arr, seed) => {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0;
+  return arr[Math.abs(h) % arr.length];
+};
+
+const cls = (...xs) => xs.filter(Boolean).join(' ');
+
+const toast = (msg) => {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; }, 1800);
+  setTimeout(() => el.remove(), 2200);
+};
+
+const generateCoupleCode = () => {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+};
+
+// ─────────────────────────────────────────────────────────────
+// ICONS — minimal, inline
+// ─────────────────────────────────────────────────────────────
+
+const Icon = {
+  Home: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M3 12l9-9 9 9M5 10v10h14V10" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  Vow: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M5 4h14v16l-7-4-7 4V4z" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  Habit: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  Heart: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  Together: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><circle cx="9" cy="8" r="3.5"/><circle cx="15" cy="8" r="3.5"/><path d="M3 20c0-3 2.5-5 6-5s6 2 6 5M15 15c2 0 6 1.5 6 5" strokeLinecap="round"/></svg>,
+  Pen: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  Check: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" {...p}><path d="M5 12l5 5L20 7" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  X: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M6 6l12 12M18 6L6 18" strokeLinecap="round"/></svg>,
+  Plus: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M12 5v14M5 12h14" strokeLinecap="round"/></svg>,
+  Chevron: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  Calendar: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4" strokeLinecap="round"/></svg>,
+  Pin: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M12 21s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="9" r="2.5"/></svg>,
+  Note: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6z" strokeLinecap="round" strokeLinejoin="round"/><path d="M14 3v6h6M9 14h6M9 17h4" strokeLinecap="round"/></svg>,
+  Sparkle: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M12 3v6M12 15v6M3 12h6M15 12h6M5.6 5.6l4.2 4.2M14.2 14.2l4.2 4.2M5.6 18.4l4.2-4.2M14.2 9.8l4.2-4.2" strokeLinecap="round"/></svg>,
+  Flame: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M12 2c1.5 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 1-5 0-1.5 1.5-2.5 1.5-2.5S11 5 12 2z" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  Settings: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>,
+  ArrowRight: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  Trash: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  Send: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  Star: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  Pause: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6" strokeLinecap="round"/></svg>,
+  Compass: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><circle cx="12" cy="12" r="9"/><path d="M16 8l-2 6-6 2 2-6 6-2z" strokeLinejoin="round"/></svg>,
+  Quill: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M3 21l8-8M14 4l6 6L9 21H3v-6L14 4z" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  Logout: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  Copy: (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" {...p}><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" strokeLinecap="round"/></svg>,
+};
+
+// ─────────────────────────────────────────────────────────────
+// FIREBASE WRAPPER — config from localStorage so user can paste in UI
+// ─────────────────────────────────────────────────────────────
+
+const FB_CONFIG_KEY = 'sanctuary_firebase_config';
+const COUPLE_KEY = 'sanctuary_couple_id';
+
+// ─────────────────────────────────────────────────────────────
+// EMBED YOUR FIREBASE CONFIG HERE (optional)
+// If you fill this in, the setup screen is skipped — useful for
+// deploying to GitHub Pages, Netlify, etc. where you don't want
+// to paste the config every time you open the app on a new device.
+//
+// Firebase WEB config is NOT a secret. Security comes from your
+// Firestore rules + Authorized Domains list — not from hiding this.
+//
+// To use: replace `null` below with your firebaseConfig object. 
+// ─────────────────────────────────────────────────────────────
+const EMBEDDED_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB7oYLlGIJY93yXEVPpdJTrC9UdJK5ULgU",
+  authDomain: "sanctuary-8cb9c.firebaseapp.com",
+  projectId: "sanctuary-8cb9c",
+  storageBucket: "sanctuary-8cb9c.firebasestorage.app",
+  messagingSenderId: "432096280599",
+  appId: "1:432096280599:web:4d92b08e9389604efc5c52",
+  measurementId: "G-EV8T779QRL"
+};
+
+const loadFirebaseConfig = () => {
+  if (EMBEDDED_FIREBASE_CONFIG) return EMBEDDED_FIREBASE_CONFIG;
+  try {
+    const raw = localStorage.getItem(FB_CONFIG_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch { return null; }
+};
+
+const saveFirebaseConfig = (cfg) => {
+  localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg));
+};
+
+let _fbApp = null;
+let _auth = null;
+let _db = null;
+
+const initFirebase = (config) => {
+  if (_fbApp) return { auth: _auth, db: _db };
+  _fbApp = firebase.initializeApp(config);
+  _auth = firebase.auth();
+  _db = firebase.firestore();
+  try { _db.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch {}
+  return { auth: _auth, db: _db };
+};
+
+// ─────────────────────────────────────────────────────────────
+// STORE — Firestore-backed reactive state
+// ─────────────────────────────────────────────────────────────
+
+const StoreContext = createContext(null);
+const useStore = () => useContext(StoreContext);
+
+const StoreProvider = ({ role, roleName, partnerRole, partnerName, db, children }) => {
+  const userRef = db.collection('users').doc(role);
+  const coupleRef = db.collection('couples').doc('main');
+
+  const [profile, setProfile] = useState(null);
+
+  useEffect(() => {
+    const unsub = userRef.onSnapshot((snap) => {
+      if (snap.exists) setProfile(snap.data());
+      else {
+        const init = {
+          role,
+          displayName: roleName,
+          partnerName: partnerName,
+          datDate: DAT_DEFAULT,
+          customHabits: DEFAULT_HABITS.map(h => ({ ...h, enabled: true })),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        };
+        userRef.set(init);
+      }
+    });
+    return unsub;
+  }, [role]);
+
+  const updateProfile = (patch) => userRef.set(patch, { merge: true });
+
+  // Auto-ensure the shared couple doc exists (one-time, idempotent)
+  useEffect(() => {
+    coupleRef.get().then(snap => {
+      if (!snap.exists) {
+        coupleRef.set({
+          name: 'Sanctuary',
+          members: ['neel', 'ria'],
+          memberInfo: {
+            neel: { name: 'Neel' },
+            ria: { name: 'Ria' },
+          },
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+      }
+    }).catch(() => {});
+  }, []);
+
+  const [promiseLogs, setPromiseLogs] = useState({});
+  useEffect(() => {
+    const unsub = userRef.collection('promises')
+      .orderBy('date', 'desc').limit(60)
+      .onSnapshot((snap) => {
+        const out = {};
+        snap.forEach(d => out[d.id] = d.data());
+        setPromiseLogs(out);
+      });
+    return unsub;
+  }, [role]);
+
+  const togglePromise = async (date, promiseId, state) => {
+    const ref = userRef.collection('promises').doc(date);
+    const cur = promiseLogs[date] || { date, items: {} };
+    const items = { ...(cur.items || {}) };
+    if (state === null) delete items[promiseId];
+    else items[promiseId] = { state, at: Date.now() };
+    await ref.set({ date, items }, { merge: true });
+  };
+
+  const [habitLogs, setHabitLogs] = useState({});
+  useEffect(() => {
+    const unsub = userRef.collection('habits')
+      .orderBy('date', 'desc').limit(120)
+      .onSnapshot((snap) => {
+        const out = {};
+        snap.forEach(d => out[d.id] = d.data());
+        setHabitLogs(out);
+      });
+    return unsub;
+  }, [role]);
+
+  const toggleHabit = async (date, habitId, value) => {
+    const ref = userRef.collection('habits').doc(date);
+    const cur = habitLogs[date] || { date, items: {} };
+    const items = { ...(cur.items || {}) };
+    if (!value) delete items[habitId];
+    else items[habitId] = { v: value, at: Date.now() };
+    await ref.set({ date, items }, { merge: true });
+  };
+
+  const [moodLogs, setMoodLogs] = useState({});
+  useEffect(() => {
+    const unsub = userRef.collection('moods')
+      .orderBy('date', 'desc').limit(60)
+      .onSnapshot((snap) => {
+        const out = {};
+        snap.forEach(d => out[d.id] = d.data());
+        setMoodLogs(out);
+      });
+    return unsub;
+  }, [role]);
+
+  const setMood = async (date, value, note) => {
+    await userRef.collection('moods').doc(date).set({
+      date, value, note: note || '', at: Date.now()
+    }, { merge: true });
+  };
+
+  const [journal, setJournal] = useState([]);
+  useEffect(() => {
+    const unsub = userRef.collection('journal')
+      .orderBy('createdAt', 'desc').limit(100)
+      .onSnapshot((snap) => {
+        const out = [];
+        snap.forEach(d => out.push({ id: d.id, ...d.data() }));
+        setJournal(out);
+      });
+    return unsub;
+  }, [role]);
+
+  const addJournal = async (entry) => {
+    await userRef.collection('journal').add({
+      ...entry,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      day: todayKey(),
+    });
+  };
+  const deleteJournal = async (id) => userRef.collection('journal').doc(id).delete();
+
+  const [triggers, setTriggers] = useState([]);
+  useEffect(() => {
+    const unsub = userRef.collection('triggers')
+      .orderBy('createdAt', 'desc').limit(100)
+      .onSnapshot((snap) => {
+        const out = [];
+        snap.forEach(d => out.push({ id: d.id, ...d.data() }));
+        setTriggers(out);
+      });
+    return unsub;
+  }, [role]);
+
+  const addTrigger = async (entry) => {
+    await userRef.collection('triggers').add({
+      ...entry,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    });
+  };
+  const deleteTrigger = async (id) => userRef.collection('triggers').doc(id).delete();
+
+  const [apologies, setApologies] = useState([]);
+  useEffect(() => {
+    const unsub = userRef.collection('apologies')
+      .orderBy('createdAt', 'desc').limit(50)
+      .onSnapshot((snap) => {
+        const out = [];
+        snap.forEach(d => out.push({ id: d.id, ...d.data() }));
+        setApologies(out);
+      });
+    return unsub;
+  }, [role]);
+
+  const addApology = async (entry) => {
+    await userRef.collection('apologies').add({
+      ...entry,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    });
+  };
+
+  const [forRia, setForRia] = useState({ compliments: [], loves: [], dates: [], surprises: [], stresses: [] });
+  useEffect(() => {
+    const collections = ['compliments', 'loves', 'dates', 'surprises', 'stresses'];
+    const unsubs = collections.map((c) =>
+      userRef.collection('forRia_' + c).orderBy('createdAt', 'desc').limit(200).onSnapshot((snap) => {
+        const out = [];
+        snap.forEach(d => out.push({ id: d.id, ...d.data() }));
+        setForRia((prev) => ({ ...prev, [c]: out }));
+      })
+    );
+    return () => unsubs.forEach(u => u());
+  }, [role]);
+
+  const addForRia = async (kind, entry) => {
+    await userRef.collection('forRia_' + kind).add({
+      ...entry,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    });
+  };
+  const updateForRia = async (kind, id, patch) => {
+    await userRef.collection('forRia_' + kind).doc(id).set(patch, { merge: true });
+  };
+  const deleteForRia = async (kind, id) => userRef.collection('forRia_' + kind).doc(id).delete();
+
+  const [goals, setGoals] = useState([]);
+  useEffect(() => {
+    const unsub = userRef.collection('goals').orderBy('createdAt', 'desc').onSnapshot((snap) => {
+      const out = [];
+      snap.forEach(d => out.push({ id: d.id, ...d.data() }));
+      setGoals(out);
+    });
+    return unsub;
+  }, [role]);
+
+  const addGoal = async (entry) => {
+    await userRef.collection('goals').add({
+      ...entry,
+      done: false,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    });
+  };
+  const updateGoal = async (id, patch) => userRef.collection('goals').doc(id).set(patch, { merge: true });
+  const deleteGoal = async (id) => userRef.collection('goals').doc(id).delete();
+
+  const [couple, setCouple] = useState(null);
+  const [calendar, setCalendar] = useState([]);
+  const [places, setPlaces] = useState([]);
+  const [sharedNotes, setSharedNotes] = useState([]);
+  const [memories, setMemories] = useState([]);
+
+  useEffect(() => {
+    const unsubs = [];
+    unsubs.push(coupleRef.onSnapshot(snap => setCouple(snap.exists ? snap.data() : null)));
+    unsubs.push(coupleRef.collection('calendar').orderBy('date', 'asc').onSnapshot(snap => {
+      const out = []; snap.forEach(d => out.push({ id: d.id, ...d.data() })); setCalendar(out);
+    }));
+    unsubs.push(coupleRef.collection('places').orderBy('createdAt', 'desc').onSnapshot(snap => {
+      const out = []; snap.forEach(d => out.push({ id: d.id, ...d.data() })); setPlaces(out);
+    }));
+    unsubs.push(coupleRef.collection('notes').orderBy('createdAt', 'desc').limit(200).onSnapshot(snap => {
+      const out = []; snap.forEach(d => out.push({ id: d.id, ...d.data() })); setSharedNotes(out);
+    }));
+    unsubs.push(coupleRef.collection('memories').orderBy('date', 'desc').onSnapshot(snap => {
+      const out = []; snap.forEach(d => out.push({ id: d.id, ...d.data() })); setMemories(out);
+    }));
+    return () => unsubs.forEach(u => u());
+  }, []);
+
+  const addCalendarEvent = async (entry) => {
+    await coupleRef.collection('calendar').add({
+      ...entry, createdBy: role,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    });
+  };
+  const updateCalendarEvent = async (id, patch) => coupleRef.collection('calendar').doc(id).set(patch, { merge: true });
+  const deleteCalendarEvent = async (id) => coupleRef.collection('calendar').doc(id).delete();
+
+  const addPlace = async (entry) => {
+    await coupleRef.collection('places').add({
+      ...entry, visited: false, createdBy: role,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    });
+  };
+  const updatePlace = async (id, patch) => coupleRef.collection('places').doc(id).set(patch, { merge: true });
+  const deletePlace = async (id) => coupleRef.collection('places').doc(id).delete();
+
+  const addSharedNote = async (entry) => {
+    await coupleRef.collection('notes').add({
+      ...entry,
+      authorRole: role,
+      authorName: roleName,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    });
+  };
+  const deleteSharedNote = async (id) => coupleRef.collection('notes').doc(id).delete();
+
+  const addMemory = async (entry) => {
+    await coupleRef.collection('memories').add({
+      ...entry,
+      addedByRole: role,
+      addedByName: roleName,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    });
+  };
+  const deleteMemory = async (id) => coupleRef.collection('memories').doc(id).delete();
+
+  const value = {
+    role,
+    roleName: profile?.displayName || roleName,
+    partnerRole,
+    partnerName: profile?.partnerName || partnerName,
+    profile, updateProfile,
+    promiseLogs, togglePromise,
+    habitLogs, toggleHabit,
+    moodLogs, setMood,
+    journal, addJournal, deleteJournal,
+    triggers, addTrigger, deleteTrigger,
+    apologies, addApology,
+    forRia, addForRia, updateForRia, deleteForRia,
+    goals, addGoal, updateGoal, deleteGoal,
+    couple,
+    calendar, addCalendarEvent, updateCalendarEvent, deleteCalendarEvent,
+    places, addPlace, updatePlace, deletePlace,
+    sharedNotes, addSharedNote, deleteSharedNote,
+    memories, addMemory, deleteMemory,
+  };
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+};
+
+// ─────────────────────────────────────────────────────────────
+// PRIMITIVES
+// ─────────────────────────────────────────────────────────────
+
+const Modal = ({ open, onClose, children, title }) => {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal-sheet safe-bottom" onClick={(e) => e.stopPropagation()}>
+        <div className="px-5 pt-5 pb-3 flex items-center justify-between">
+          <h3 className="font-display text-2xl text-ink">{title}</h3>
+          <button onClick={onClose} className="text-inkFaint hover:text-ink p-2 -mr-2">
+            <Icon.X width="20" height="20" />
+          </button>
+        </div>
+        <div className="px-5 pb-6">{children}</div>
+      </div>
+    </div>
+  );
+};
+
+const Ornament = ({ children }) => (
+  <div className="ornament label py-3">
+    <span>{children || '✦'}</span>
+  </div>
+);
+
+const PillarColor = (color) => {
+  const map = {
+    rose: { bg: 'rgba(176, 115, 112, 0.08)', border: 'rgba(176, 115, 112, 0.3)', accent: '#B07370' },
+    gold: { bg: 'rgba(181, 137, 92, 0.08)', border: 'rgba(181, 137, 92, 0.3)', accent: '#B5895C' },
+    sage: { bg: 'rgba(143, 166, 142, 0.08)', border: 'rgba(143, 166, 142, 0.3)', accent: '#8FA68E' },
+  };
+  return map[color] || map.gold;
+};
+
+// ─────────────────────────────────────────────────────────────
+// SETUP SCREEN — paste Firebase config
+// ─────────────────────────────────────────────────────────────
+
+const SetupScreen = ({ onSaved }) => {
+  const [tab, setTab] = useState('paste'); // 'paste' or 'fields'
+  const [pasted, setPasted] = useState('');
+  const [error, setError] = useState('');
+  const [fields, setFields] = useState({
+    apiKey: '', authDomain: '', projectId: '', storageBucket: '',
+    messagingSenderId: '', appId: ''
+  });
+
+  const tryParsePasted = () => {
+    try {
+      // Attempt to extract a JS object literal — the firebaseConfig people copy from Firebase console
+      let cleaned = pasted.trim();
+      // Strip leading 'const firebaseConfig =' style
+      cleaned = cleaned.replace(/^(const|let|var)\s+\w+\s*=\s*/, '').replace(/;?\s*$/, '');
+      // Wrap unquoted keys in quotes if needed for JSON.parse
+      const wrapped = cleaned
+        .replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g, '$1"$2":')
+        .replace(/'/g, '"');
+      const obj = JSON.parse(wrapped);
+      const required = ['apiKey', 'authDomain', 'projectId', 'appId'];
+      for (const k of required) {
+        if (!obj[k]) throw new Error('Missing ' + k);
+      }
+      return obj;
+    } catch (e) {
+      throw new Error('Could not parse. Make sure you pasted the full firebaseConfig object from Firebase.');
+    }
+  };
+
+  const submit = (cfg) => {
+    try {
+      saveFirebaseConfig(cfg);
+      onSaved(cfg);
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  return (
+    <div className="min-h-screen safe-top safe-bottom flex items-center justify-center px-4 py-8">
+      <div className="w-full max-w-lg">
+        <div className="text-center mb-6">
+          <div className="inline-block mb-3">
+            <span className="font-display text-5xl text-ink">Sanctuary</span>
+          </div>
+          <p className="text-inkSoft text-sm leading-relaxed max-w-sm mx-auto">
+            A private space for your work, your promises, and the two of you.
+            Connect a Firebase project to begin.
+          </p>
+        </div>
+
+        <div className="card-warm p-6 grain overflow-hidden">
+          <Ornament>SETUP</Ornament>
+          <p className="text-sm text-inkSoft leading-relaxed mb-5">
+            Sanctuary stores your private data in <strong>your own</strong> Firebase project — not anyone else's.
+            Free for personal use. Takes 3 minutes.
+          </p>
+
+          <details className="mb-5 text-sm">
+            <summary className="cursor-pointer text-gold font-medium hover:text-ink">
+              How to get your Firebase config →
+            </summary>
+            <ol className="list-decimal pl-5 mt-3 space-y-2 text-inkSoft">
+              <li>Go to <a className="underline text-gold" href="https://console.firebase.google.com" target="_blank" rel="noreferrer">console.firebase.google.com</a> and create a new project.</li>
+              <li>Click <strong>Authentication → Sign-in method</strong>. Enable <strong>Google</strong> (and optionally Email/Password).</li>
+              <li>Click <strong>Firestore Database → Create database</strong>. Start in production mode, any region.</li>
+              <li>In Firestore <strong>Rules</strong>, paste the rules shown at the bottom of this screen.</li>
+              <li>Click the gear icon → <strong>Project settings → Your apps → Web app (&lt;/&gt;)</strong>. Register the app with any nickname.</li>
+              <li>Copy the <code className="bg-paper px-1 rounded">firebaseConfig</code> object Firebase shows you, and paste it below.</li>
+            </ol>
+          </details>
+
+          <div className="flex gap-2 mb-4">
+            <button
+              className={cls('flex-1 py-2 text-sm rounded-lg border transition-all',
+                tab === 'paste' ? 'bg-ink text-paper border-ink' : 'border-line text-inkSoft')}
+              onClick={() => setTab('paste')}
+            >
+              Paste config
+            </button>
+            <button
+              className={cls('flex-1 py-2 text-sm rounded-lg border transition-all',
+                tab === 'fields' ? 'bg-ink text-paper border-ink' : 'border-line text-inkSoft')}
+              onClick={() => setTab('fields')}
+            >
+              Enter manually
+            </button>
+          </div>
+
+          {tab === 'paste' ? (
+            <>
+              <textarea
+                className="input font-mono text-xs"
+                placeholder={`{
+  apiKey: "AIza...",
+  authDomain: "your-app.firebaseapp.com",
+  projectId: "your-app",
+  storageBucket: "your-app.appspot.com",
+  messagingSenderId: "...",
+  appId: "1:...:web:..."
+}`}
+                rows={9}
+                value={pasted}
+                onChange={(e) => { setPasted(e.target.value); setError(''); }}
+              />
+              {error && <p className="text-rose text-xs mt-2">{error}</p>}
+              <button
+                className="btn-primary mt-4 w-full"
+                onClick={() => {
+                  try {
+                    const cfg = tryParsePasted();
+                    submit(cfg);
+                  } catch (e) { setError(e.message); }
+                }}
+              >Save & continue</button>
+            </>
+          ) : (
+            <>
+              {[
+                ['apiKey', 'API Key'],
+                ['authDomain', 'Auth Domain'],
+                ['projectId', 'Project ID'],
+                ['storageBucket', 'Storage Bucket (optional)'],
+                ['messagingSenderId', 'Messaging Sender ID (optional)'],
+                ['appId', 'App ID'],
+              ].map(([k, label]) => (
+                <div key={k} className="mb-3">
+                  <div className="label mb-1">{label}</div>
+                  <input
+                    className="input font-mono text-xs"
+                    value={fields[k]}
+                    onChange={(e) => setFields({ ...fields, [k]: e.target.value })}
+                  />
+                </div>
+              ))}
+              {error && <p className="text-rose text-xs mt-2">{error}</p>}
+              <button
+                className="btn-primary mt-2 w-full"
+                onClick={() => {
+                  if (!fields.apiKey || !fields.authDomain || !fields.projectId || !fields.appId) {
+                    setError('Fill in apiKey, authDomain, projectId, and appId.');
+                    return;
+                  }
+                  submit(fields);
+                }}
+              >Save & continue</button>
+            </>
+          )}
+        </div>
+
+        <details className="mt-4 card p-4 text-xs text-inkSoft">
+          <summary className="cursor-pointer font-medium text-ink mb-2">📋 Firestore security rules (paste in Firebase)</summary>
+          <pre className="mt-3 text-[11px] bg-paper p-3 rounded overflow-x-auto leading-relaxed">{`rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only authenticated users (anon auth from this app) can read/write.
+    // The URL is private to the two of you; combine with API-key
+    // domain restriction in Google Cloud Console.
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}`}</pre>
+        </details>
+      </div>
+    </div>
+  );
+};
+
+// ─────────────────────────────────────────────────────────────
+// APP SHELL
+// ─────────────────────────────────────────────────────────────
+
+const buildNavTabs = (partnerName) => [
+  { id: 'home', label: 'Home', icon: 'Home' },
+  { id: 'vows', label: 'Vows', icon: 'Vow' },
+  { id: 'habits', label: 'Practice', icon: 'Habit' },
+  { id: 'forria', label: `For ${partnerName || 'them'}`, icon: 'Heart' },
+  { id: 'together', label: 'Together', icon: 'Together' },
+  { id: 'journal', label: 'Reflect', icon: 'Pen' },
+];
+
+const AppShell = ({ onSwitchUser }) => {
+  const store = useStore();
+  const [tab, setTab] = useState('home');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  if (!store.profile) {
+    return <div className="min-h-screen flex items-center justify-center"><div className="heart-loader" /></div>;
+  }
+
+  const navTabs = buildNavTabs(store.partnerName);
+
+  const renderView = () => {
+    switch (tab) {
+      case 'home': return <Dashboard go={setTab} />;
+      case 'vows': return <VowsView />;
+      case 'habits': return <HabitsView />;
+      case 'forria': return <ForRiaView />;
+      case 'together': return <TogetherView />;
+      case 'journal': return <JournalView />;
+      default: return null;
+    }
+  };
+
+  return (
+    <div className="min-h-screen safe-top">
+      {/* Top bar */}
+      <header className="sticky top-0 z-30 backdrop-blur-md bg-paper/80 border-b border-line">
+        <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+          <div>
+            <div className="font-display text-2xl leading-none text-ink">Sanctuary</div>
+            <div className="text-[10px] text-inkFaint tracking-widest uppercase mt-0.5">
+              {formatLongDate()}
+            </div>
+          </div>
+          <button
+            onClick={() => setSettingsOpen(true)}
+            className="text-inkSoft hover:text-ink p-2 -mr-2"
+            aria-label="Settings"
+          >
+            <Icon.Settings width="20" height="20" />
+          </button>
+        </div>
+      </header>
+
+      {/* Main */}
+      <main className="max-w-3xl mx-auto px-4 pb-32 pt-4 fade-up" key={tab}>
+        {renderView()}
+      </main>
+
+      {/* Bottom nav */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-paperElev/95 backdrop-blur-md border-t border-line safe-bottom">
+        <div className="max-w-3xl mx-auto flex items-stretch px-1">
+          {navTabs.map(t => {
+            const I = Icon[t.icon];
+            return (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                className={cls('nav-tab', tab === t.id && 'active')}
+              >
+                <I />
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} onSwitchUser={onSwitchUser} />
+    </div>
+  );
+};
+
+// ─────────────────────────────────────────────────────────────
+// DASHBOARD
+// ─────────────────────────────────────────────────────────────
+
+const Dashboard = ({ go }) => {
+  const s = useStore();
+  const today = todayKey();
+  const todayLog = s.promiseLogs[today] || { items: {} };
+
+  const allPromises = useMemo(() => PILLARS.flatMap(p => p.promises.map(pr => ({ ...pr, pillarId: p.id, pillarColor: p.color, pillarTitle: p.title }))), []);
+
+  // Compute streak — consecutive days with at least 50% promises kept
+  const streak = useMemo(() => {
+    let count = 0;
+    const totalPromises = allPromises.length;
+    for (let i = 0; i < 90; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const k = dateKey(d);
+      const log = s.promiseLogs[k];
+      if (!log) { if (i === 0) continue; break; }
+      const items = log.items || {};
+      const kept = Object.values(items).filter(v => v.state === 'kept').length;
+      const broken = Object.values(items).filter(v => v.state === 'broken').length;
+      if (kept >= Math.ceil(totalPromises * 0.5) && broken === 0) count++;
+      else if (i === 0) continue;
+      else break;
+    }
+    return count;
+  }, [s.promiseLogs, allPromises.length]);
+
+  const daysSince = daysBetween(COMMITMENT_DATE, todayKey());
+  const datDate = s.profile?.datDate || DAT_DEFAULT;
+  const daysToDAT = daysBetween(todayKey(), datDate);
+
+  const quote = useMemo(() => seededPick(PILLARS.flatMap(p => [p.quote]), today), [today]);
+  const todayPrompt = useMemo(() => seededPick(PROMPTS_DAILY, today), [today]);
+
+  // Today's promises kept
+  const keptToday = Object.values(todayLog.items || {}).filter(v => v.state === 'kept').length;
+  const brokenToday = Object.values(todayLog.items || {}).filter(v => v.state === 'broken').length;
+
+  // Mood today
+  const moodToday = s.moodLogs[today];
+
+  // Habits today
+  const habits = s.profile?.customHabits?.filter(h => h.enabled) || DEFAULT_HABITS;
+  const habitLog = s.habitLogs[today]?.items || {};
+  const habitsHit = Object.keys(habitLog).length;
+
+  // Compliments today
+  const complimentsToday = s.forRia.compliments.filter(c => c.day === today).length;
+
+  // Upcoming events
+  const upcomingEvents = s.calendar
+    .filter(e => e.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 3);
+
+  // 7-day mini streak strip
+  const last7 = useMemo(() => lastNDays(7).map(d => {
+    const k = dateKey(d);
+    const log = s.promiseLogs[k];
+    const items = log?.items || {};
+    const k2 = Object.values(items).filter(v => v.state === 'kept').length;
+    return { date: d, key: k, kept: k2, total: allPromises.length };
+  }), [s.promiseLogs, allPromises.length]);
+
+  return (
+    <div className="space-y-5">
+      {/* Greeting */}
+      <section>
+        <div className="font-display text-3xl sm:text-4xl text-ink leading-tight tracking-tight">
+          {greetingFor(s.roleName)}
+        </div>
+        <p className="text-inkSoft text-sm mt-1">{subgreetingFor(s.partnerName)}</p>
+      </section>
+
+      {/* Streak hero */}
+      <section className="card-warm p-6 grain relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-32 h-32 opacity-10 pointer-events-none">
+          <svg viewBox="0 0 100 100" fill="none" className="w-full h-full">
+            <path d="M50 10 Q 65 35, 70 50 T 50 90 Q 35 65, 30 50 T 50 10 Z" fill="#B5895C" />
+          </svg>
+        </div>
+        <div className="grid grid-cols-3 gap-4 relative">
+          <div>
+            <div className="label mb-1">Days kept</div>
+            <div className="streak-num">{streak}</div>
+            <div className="text-xs text-inkFaint mt-1">consecutive</div>
+          </div>
+          <div>
+            <div className="label mb-1">Since vow</div>
+            <div className="font-display text-4xl text-ink leading-none">{daysSince}</div>
+            <div className="text-xs text-inkFaint mt-1">3/13 → today</div>
+          </div>
+          <div>
+            <div className="label mb-1">Until DAT</div>
+            <div className="font-display text-4xl text-ink leading-none">{daysToDAT}</div>
+            <div className="text-xs text-inkFaint mt-1">{s.role === 'ria' ? 'Your retake' : `${s.partnerName}'s retake`}</div>
+          </div>
+        </div>
+
+        <div className="flex gap-1.5 mt-5">
+          {last7.map((d, i) => {
+            const ratio = d.total > 0 ? d.kept / d.total : 0;
+            const intensity = ratio === 0 ? '#F0E8D6' : ratio < 0.5 ? '#E5D5B7' : ratio < 0.8 ? '#C9A86C' : '#B5895C';
+            const isToday = d.key === todayKey();
+            return (
+              <div key={d.key} className="flex-1 flex flex-col items-center">
+                <div
+                  className="w-full h-9 rounded-md transition-all"
+                  style={{ background: intensity, opacity: ratio > 0 ? 1 : 0.5, outline: isToday ? '1.5px solid #1F1812' : 'none', outlineOffset: 1 }}
+                />
+                <div className="text-[10px] text-inkFaint mt-1.5 uppercase tracking-wider">
+                  {d.date.toLocaleDateString('en-US', { weekday: 'narrow' })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Today's compass — opening quote */}
+      <section className="card p-6">
+        <div className="ornament label mb-3">TODAY'S COMPASS</div>
+        <p className="font-serif text-xl text-ink leading-snug italic">
+          <span className="quote-mark">"</span>{quote}
+        </p>
+        <p className="text-xs text-inkFaint mt-3">— from your letter, March 13</p>
+      </section>
+
+      {/* Quick actions */}
+      <section>
+        <div className="grid grid-cols-2 gap-3">
+          <button onClick={() => go('vows')} className="card p-4 text-left hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between">
+              <Icon.Vow width="18" height="18" className="text-gold" />
+              <span className="text-xs text-inkFaint">{keptToday}/{allPromises.length}</span>
+            </div>
+            <div className="font-serif text-lg mt-3 text-ink leading-tight">Today's vows</div>
+            <div className="text-xs text-inkSoft mt-1">{brokenToday > 0 ? `${brokenToday} broken — own it` : 'Mark each as you live them.'}</div>
+          </button>
+          <button onClick={() => go('habits')} className="card p-4 text-left hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between">
+              <Icon.Habit width="18" height="18" className="text-sage" />
+              <span className="text-xs text-inkFaint">{habitsHit}/{habits.length}</span>
+            </div>
+            <div className="font-serif text-lg mt-3 text-ink leading-tight">Practice</div>
+            <div className="text-xs text-inkSoft mt-1">Mandir, school, work, body.</div>
+          </button>
+          <button onClick={() => go('forria')} className="card p-4 text-left hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between">
+              <Icon.Heart width="18" height="18" className="text-rose" />
+              {complimentsToday > 0 && <span className="text-xs text-rose">+{complimentsToday}</span>}
+            </div>
+            <div className="font-serif text-lg mt-3 text-ink leading-tight">For {s.partnerName}</div>
+            <div className="text-xs text-inkSoft mt-1">
+              {complimentsToday === 0 ? `Have you told ${s.partnerName} something today?` : 'Keep it going.'}
+            </div>
+          </button>
+          <button onClick={() => go('journal')} className="card p-4 text-left hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between">
+              <Icon.Pen width="18" height="18" className="text-ink" />
+              {moodToday && <span className="text-xs text-inkFaint">felt {MOOD_OPTIONS.find(m => m.value === moodToday.value)?.label.toLowerCase()}</span>}
+            </div>
+            <div className="font-serif text-lg mt-3 text-ink leading-tight">Reflect</div>
+            <div className="text-xs text-inkSoft mt-1">{moodToday ? 'Write more, if there\'s more.' : 'How was today, really?'}</div>
+          </button>
+        </div>
+      </section>
+
+      {/* Today's prompt */}
+      <PromptCard prompt={todayPrompt} />
+
+      {/* Pause button */}
+      <PauseButton />
+
+      {/* Upcoming together */}
+      {upcomingEvents.length > 0 && (
+        <section className="card p-5">
+          <div className="flex items-center justify-between mb-3">
+            <div className="ornament label flex-1 mr-2"><span>UPCOMING TOGETHER</span></div>
+            <button onClick={() => go('together')} className="text-xs text-gold hover:text-ink flex items-center gap-1">
+              See all <Icon.ArrowRight width="12" height="12" />
+            </button>
+          </div>
+          <div className="space-y-3">
+            {upcomingEvents.map(e => (
+              <div key={e.id} className="flex items-start gap-3">
+                <div className="w-12 text-center flex-shrink-0">
+                  <div className="text-[10px] uppercase tracking-wider text-inkFaint">
+                    {new Date(e.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short' })}
+                  </div>
+                  <div className="font-serif text-2xl text-ink leading-none">
+                    {new Date(e.date + 'T12:00:00').getDate()}
+                  </div>
+                </div>
+                <div className="flex-1 pt-1">
+                  <div className="text-sm font-medium text-ink">{e.title}</div>
+                  {e.note && <div className="text-xs text-inkSoft mt-0.5">{e.note}</div>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* DAT support */}
+      <DATSupportCard />
+    </div>
+  );
+};
+
+const PromptCard = ({ prompt }) => {
+  const s = useStore();
+  const [text, setText] = useState('');
+  const [open, setOpen] = useState(false);
+  const today = todayKey();
+  const wrotenToday = s.journal.find(j => j.day === today && j.kind === 'prompt');
+  const filledPrompt = fillPartner(prompt, s.partnerName);
+
+  if (wrotenToday && !open) {
+    return (
+      <section className="card p-5 bg-sageSoft/40 border-sage/20">
+        <div className="flex items-center gap-2 text-sage text-xs font-medium mb-2">
+          <Icon.Check width="14" height="14" /> ANSWERED TODAY
+        </div>
+        <p className="font-serif text-base text-ink italic leading-snug">"{filledPrompt}"</p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="card p-5">
+      <div className="ornament label mb-3"><span>TODAY'S PROMPT</span></div>
+      <p className="font-serif text-lg text-ink leading-snug mb-3">{filledPrompt}</p>
+      {!open ? (
+        <button className="btn-ghost border border-line" onClick={() => setOpen(true)}>
+          Answer →
+        </button>
+      ) : (
+        <>
+          <textarea
+            className="input"
+            rows={4}
+            placeholder="Write honestly. No one reads this but you."
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            autoFocus
+          />
+          <div className="flex gap-2 mt-2 justify-end">
+            <button className="btn-ghost" onClick={() => setOpen(false)}>Later</button>
+            <button
+              className="btn-primary"
+              onClick={async () => {
+                if (!text.trim()) return;
+                await s.addJournal({ kind: 'prompt', prompt: filledPrompt, body: text.trim() });
+                toast('Saved.');
+                setText(''); setOpen(false);
+              }}
+            >Save</button>
+          </div>
+        </>
+      )}
+    </section>
+  );
+};
+
+const PauseButton = () => {
+  const s = useStore();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="w-full card p-4 text-left flex items-center gap-4 hover:shadow-md transition-shadow"
+        style={{ background: 'linear-gradient(180deg, #FDFAF2, #F8E8E5)' }}
+      >
+        <div className="w-12 h-12 rounded-full bg-rose/10 flex items-center justify-center text-rose flex-shrink-0">
+          <Icon.Pause width="22" height="22" />
+        </div>
+        <div className="flex-1">
+          <div className="font-serif text-lg text-ink leading-tight">Feel your temper rising?</div>
+          <div className="text-xs text-inkSoft mt-0.5">Pause here. Log it. Walk away. Come back soft.</div>
+        </div>
+        <Icon.Chevron width="16" height="16" className="text-inkFaint" />
+      </button>
+      <TriggerLogModal open={open} onClose={() => setOpen(false)} />
+    </>
+  );
+};
+
+const DATSupportCard = () => {
+  const s = useStore();
+  const datDate = s.profile?.datDate;
+  if (!datDate) return null;
+  const days = daysBetween(todayKey(), datDate);
+  if (days < 0) return null;
+
+  // Different framing depending on whose DAT it is
+  const isMine = s.role === 'ria';
+  const p = s.partnerName;
+
+  return (
+    <section className="card p-5" style={{ background: 'linear-gradient(180deg, #FDFAF2, #F0F4ED)' }}>
+      <div className="flex items-start gap-3">
+        <div className="text-2xl">📚</div>
+        <div className="flex-1">
+          <div className="font-serif text-lg text-ink leading-tight">
+            {isMine
+              ? (days === 0 ? 'Today is your DAT.' : days === 1 ? 'Your DAT is tomorrow.' : `${days} days until your DAT.`)
+              : (days === 0 ? `Today is ${p}'s DAT.` : days === 1 ? `${p}'s DAT is tomorrow.` : `${days} days until ${p}'s DAT.`)
+            }
+          </div>
+          <div className="text-sm text-inkSoft mt-1">
+            {isMine
+              ? (days === 0 ? 'You\'ve done the work. Trust it. Breathe.' :
+                 days <= 7 ? 'Final stretch. Sleep. Eat. Move. Trust the prep.' :
+                 'Steady, not frantic. The plan is the plan.')
+              : (days === 0 ? `Be ${p}'s calm. Don't add anything to ${p}'s plate.` :
+                 days <= 7 ? `This week is heavy for ${p}. Make their life lighter, not louder.` :
+                 `You promised to be the reason ${p} focuses, not the reason ${p} fights.`)
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ─────────────────────────────────────────────────────────────
+
+const LoginScreen = ({ auth, onResetConfig }) => {
+  const [mode, setMode] = useState('signin'); // 'signin' | 'signup'
+  const [email, setEmail] = useState('');
+  const [pw, setPw] = useState('');
+  const [name, setName] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const googleSignIn = async () => {
+    setBusy(true); setErr('');
+    try {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      await auth.signInWithPopup(provider);
+    } catch (e) { setErr(e.message); }
+    finally { setBusy(false); }
+  };
+
+  const emailAuth = async () => {
+    setBusy(true); setErr('');
+    try {
+      if (mode === 'signin') {
+        await auth.signInWithEmailAndPassword(email, pw);
+      } else {
+        const cred = await auth.createUserWithEmailAndPassword(email, pw);
+        if (name) await cred.user.updateProfile({ displayName: name });
+      }
+    } catch (e) { setErr(e.message.replace('Firebase: ', '')); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <div className="min-h-screen safe-top safe-bottom flex items-center justify-center px-4 py-8 relative">
+      <div className="absolute inset-0 grain pointer-events-none" />
+      <div className="w-full max-w-md relative">
+        <div className="text-center mb-8">
+          <div className="font-display text-6xl text-ink">Sanctuary</div>
+          <div className="ornament label mt-3">
+            <span>A PROMISE, KEPT DAILY</span>
+          </div>
+        </div>
+
+        <div className="card-warm p-6 grain">
+          <button
+            className="w-full flex items-center justify-center gap-3 border border-line bg-white rounded-lg py-3 px-4 hover:bg-paper transition-colors font-medium text-sm text-ink"
+            onClick={googleSignIn}
+            disabled={busy}
+          >
+            <svg width="18" height="18" viewBox="0 0 18 18">
+              <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.71v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.61z"/>
+              <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.83.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/>
+              <path fill="#FBBC04" d="M3.97 10.71A5.41 5.41 0 0 1 3.68 9c0-.6.1-1.18.29-1.71V4.96H.96A9 9 0 0 0 0 9a9 9 0 0 0 .96 4.04l3.01-2.33z"/>
+              <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 9 0 9 9 0 0 0 .96 4.96l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/>
+            </svg>
+            Continue with Google
+          </button>
+
+          <div className="ornament label py-4">OR</div>
+
+          <div className="space-y-3">
+            {mode === 'signup' && (
+              <input
+                className="input"
+                placeholder="Your name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            )}
+            <input
+              className="input"
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <input
+              className="input"
+              type="password"
+              placeholder="Password"
+              value={pw}
+              onChange={(e) => setPw(e.target.value)}
+            />
+            {err && <p className="text-rose text-sm">{err}</p>}
+            <button
+              className="btn-primary w-full"
+              onClick={emailAuth}
+              disabled={busy || !email || !pw}
+            >
+              {busy ? 'One moment…' : (mode === 'signin' ? 'Sign in' : 'Create account')}
+            </button>
+            <button
+              className="text-inkSoft text-sm hover:text-ink w-full"
+              onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setErr(''); }}
+            >
+              {mode === 'signin' ? "Don't have an account? Sign up" : 'Have an account? Sign in'}
+            </button>
+          </div>
+        </div>
+
+        <button
+          className="text-xs text-inkFaint mt-6 mx-auto block hover:text-inkSoft"
+          onClick={onResetConfig}
+        >
+          ← Use a different Firebase project
+        </button>
+      </div>
+    </div>
+  );
+};
+
+
+
+// ─────────────────────────────────────────────────────────────
+// VOWS VIEW — the six pillars from the letter
+// ─────────────────────────────────────────────────────────────
+
+const VowsView = () => {
+  const s = useStore();
+  const [selectedDate, setSelectedDate] = useState(todayKey());
+  const [openPillar, setOpenPillar] = useState(null);
+
+  const log = s.promiseLogs[selectedDate] || { items: {} };
+  const items = log.items || {};
+
+  const totalKept = Object.values(items).filter(v => v.state === 'kept').length;
+  const totalBroken = Object.values(items).filter(v => v.state === 'broken').length;
+  const totalPromises = PILLARS.reduce((n, p) => n + p.promises.length, 0);
+
+  // 14-day strip
+  const last14 = lastNDays(14);
+
+  return (
+    <div className="space-y-5">
+      <header>
+        <div className="font-display text-3xl text-ink">Vows</div>
+        <p className="text-inkSoft text-sm mt-1">
+          {s.role === 'ria'
+            ? `${s.partnerName}'s commitments from the 3/13 letter. Mark them as you see them lived.`
+            : 'Your own words, kept (or broken) honestly.'}
+        </p>
+      </header>
+
+      {/* Date strip */}
+      <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4">
+        {last14.map(d => {
+          const k = dateKey(d);
+          const isActive = k === selectedDate;
+          const isToday = k === todayKey();
+          const dayLog = s.promiseLogs[k];
+          const hasData = !!dayLog;
+          return (
+            <button
+              key={k}
+              onClick={() => setSelectedDate(k)}
+              className={cls('day-cell', isActive && 'active', isToday && 'today', hasData && 'has-data')}
+            >
+              <div className="text-[10px] uppercase tracking-wider opacity-70">
+                {d.toLocaleDateString('en-US', { weekday: 'narrow' })}
+              </div>
+              <div className="font-serif text-lg leading-none mt-0.5">{d.getDate()}</div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Summary */}
+      <div className="flex items-center gap-4">
+        <div className="card-warm flex-1 p-4">
+          <div className="label mb-1">{selectedDate === todayKey() ? 'Today' : formatLongDate(selectedDate)}</div>
+          <div className="flex items-baseline gap-3">
+            <div className="font-display text-3xl text-gold">{totalKept}</div>
+            <div className="text-sm text-inkSoft">kept of {totalPromises}</div>
+            {totalBroken > 0 && <div className="text-sm text-rose ml-auto">{totalBroken} broken</div>}
+          </div>
+          <div className="h-1.5 bg-line rounded-full mt-3 overflow-hidden">
+            <div className="h-full bg-gold transition-all" style={{ width: `${(totalKept / totalPromises) * 100}%` }} />
+          </div>
+        </div>
+      </div>
+
+      {/* Pillars */}
+      <div className="space-y-3">
+        {PILLARS.map((pillar, i) => {
+          const colors = PillarColor(pillar.color);
+          const pillarKept = pillar.promises.filter(p => items[p.id]?.state === 'kept').length;
+          const pillarBroken = pillar.promises.filter(p => items[p.id]?.state === 'broken').length;
+          const isOpen = openPillar === pillar.id;
+          return (
+            <div
+              key={pillar.id}
+              className="card overflow-hidden transition-all"
+              style={{ borderColor: colors.border }}
+            >
+              <button
+                onClick={() => setOpenPillar(isOpen ? null : pillar.id)}
+                className="w-full p-5 text-left"
+                style={{ background: colors.bg }}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="label" style={{ color: colors.accent }}>{i + 1}. {pillar.subtitle}</span>
+                  <div className="flex items-center gap-2">
+                    {pillarKept > 0 && (
+                      <span className="text-xs font-medium" style={{ color: colors.accent }}>
+                        {pillarKept}/{pillar.promises.length} ✓
+                      </span>
+                    )}
+                    {pillarBroken > 0 && (
+                      <span className="text-xs font-medium text-rose">{pillarBroken} broken</span>
+                    )}
+                    <Icon.Chevron
+                      width="16" height="16"
+                      className="text-inkFaint transition-transform"
+                      style={{ transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)' }}
+                    />
+                  </div>
+                </div>
+                <div className="font-serif text-xl text-ink leading-tight">{pillar.title}</div>
+                {!isOpen && (
+                  <p className="font-serif text-sm italic text-inkSoft mt-2 leading-snug line-clamp-2">
+                    "{pillar.quote}"
+                  </p>
+                )}
+              </button>
+
+              {isOpen && (
+                <div className="px-5 pb-5 fade-up">
+                  <p className="font-serif italic text-sm text-inkSoft leading-snug border-l-2 pl-3 py-1 mb-2"
+                     style={{ borderColor: colors.accent }}>
+                    "{pillar.quote}"
+                  </p>
+                  <p className="text-xs text-inkFaint leading-relaxed mb-4">{pillar.why}</p>
+                  <div className="space-y-2.5">
+                    {pillar.promises.map(p => {
+                      const state = items[p.id]?.state;
+                      return (
+                        <div key={p.id} className="flex items-start gap-3">
+                          <button
+                            onClick={() => {
+                              const next = state === 'kept' ? 'broken' : state === 'broken' ? null : 'kept';
+                              s.togglePromise(selectedDate, p.id, next);
+                              if (next === 'kept') toast('Kept.');
+                              else if (next === 'broken') toast('Owned. Reflect on it.');
+                            }}
+                            className={cls('checkbox-luxe', state === 'kept' && 'checked', state === 'broken' && 'broken')}
+                            aria-label={`Toggle: ${p.text}`}
+                          >
+                            {state === 'kept' && <Icon.Check width="14" height="14" />}
+                            {state === 'broken' && <Icon.X width="14" height="14" style={{ color: 'white' }} />}
+                          </button>
+                          <div className="flex-1 pt-0.5">
+                            <p className={cls('text-sm leading-snug',
+                              state === 'kept' && 'text-inkSoft',
+                              state === 'broken' && 'text-rose')}>{p.text}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="text-xs text-inkFaint mt-4 italic">
+                    Tap once: kept. Twice: broken (own it). Thrice: clear.
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+
+// ─────────────────────────────────────────────────────────────
+// HABITS VIEW — personal practice (mandir, school, work, body)
+// ─────────────────────────────────────────────────────────────
+
+const HabitsView = () => {
+  const s = useStore();
+  const [selectedDate, setSelectedDate] = useState(todayKey());
+  const [editMode, setEditMode] = useState(false);
+  const [newHabitName, setNewHabitName] = useState('');
+
+  const habits = s.profile?.customHabits || DEFAULT_HABITS;
+  const enabled = habits.filter(h => h.enabled);
+  const log = s.habitLogs[selectedDate]?.items || {};
+
+  const last30 = lastNDays(30);
+
+  // Compute completion rate per habit over last 30 days
+  const stats = useMemo(() => {
+    const out = {};
+    for (const h of enabled) {
+      let n = 0;
+      last30.forEach(d => {
+        const k = dateKey(d);
+        if (s.habitLogs[k]?.items?.[h.id]) n++;
+      });
+      out[h.id] = n;
+    }
+    return out;
+  }, [s.habitLogs, enabled]);
+
+  return (
+    <div className="space-y-5">
+      <header className="flex items-end justify-between">
+        <div>
+          <div className="font-display text-3xl text-ink">Practice</div>
+          <p className="text-inkSoft text-sm mt-1">The daily work — for yourself, your god, your future.</p>
+        </div>
+        <button
+          onClick={() => setEditMode(!editMode)}
+          className="text-xs text-gold hover:text-ink"
+        >
+          {editMode ? 'Done' : 'Edit'}
+        </button>
+      </header>
+
+      {/* Date strip */}
+      <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4">
+        {lastNDays(14).map(d => {
+          const k = dateKey(d);
+          const isActive = k === selectedDate;
+          const isToday = k === todayKey();
+          const dayLog = s.habitLogs[k];
+          const hasData = !!dayLog;
+          return (
+            <button
+              key={k}
+              onClick={() => setSelectedDate(k)}
+              className={cls('day-cell', isActive && 'active', isToday && 'today', hasData && 'has-data')}
+            >
+              <div className="text-[10px] uppercase tracking-wider opacity-70">
+                {d.toLocaleDateString('en-US', { weekday: 'narrow' })}
+              </div>
+              <div className="font-serif text-lg leading-none mt-0.5">{d.getDate()}</div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Habits list */}
+      <div className="card overflow-hidden">
+        {enabled.map((h, i) => {
+          const done = !!log[h.id];
+          const last30Hits = stats[h.id] || 0;
+          return (
+            <div
+              key={h.id}
+              className={cls(
+                'flex items-center gap-3 p-4',
+                i !== enabled.length - 1 && 'border-b border-line'
+              )}
+            >
+              <button
+                onClick={() => s.toggleHabit(selectedDate, h.id, done ? null : true)}
+                className={cls('checkbox-luxe', done && 'checked')}
+              >
+                {done && <Icon.Check width="14" height="14" />}
+              </button>
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl mr-1">{h.icon}</span>
+                  <div className="font-medium text-sm text-ink">{h.name}</div>
+                </div>
+                <div className="text-xs text-inkFaint mt-0.5">
+                  {last30Hits}/30 days · last month
+                </div>
+              </div>
+              {editMode && (
+                <button
+                  onClick={() => {
+                    const newHabits = habits.map(x => x.id === h.id ? { ...x, enabled: false } : x);
+                    s.updateProfile({ customHabits: newHabits });
+                    toast('Removed.');
+                  }}
+                  className="text-rose p-1"
+                >
+                  <Icon.Trash width="16" height="16" />
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Add new habit */}
+      <div className="card p-4">
+        <div className="label mb-2">Add a practice</div>
+        <div className="flex gap-2">
+          <input
+            className="input flex-1"
+            placeholder="e.g. Read 20 pages, Cold shower, Call parents"
+            value={newHabitName}
+            onChange={(e) => setNewHabitName(e.target.value)}
+          />
+          <button
+            className="btn-primary px-4"
+            onClick={() => {
+              if (!newHabitName.trim()) return;
+              const id = 'h_' + Date.now();
+              const newHabits = [...habits, { id, name: newHabitName.trim(), icon: '◆', color: 'sage', enabled: true }];
+              s.updateProfile({ customHabits: newHabits });
+              setNewHabitName('');
+              toast('Added.');
+            }}
+          >Add</button>
+        </div>
+
+        {/* Re-enable disabled habits */}
+        {habits.some(h => !h.enabled) && (
+          <details className="mt-4">
+            <summary className="text-xs text-inkSoft cursor-pointer">Hidden practices ({habits.filter(h => !h.enabled).length})</summary>
+            <div className="mt-2 space-y-1">
+              {habits.filter(h => !h.enabled).map(h => (
+                <button
+                  key={h.id}
+                  onClick={() => {
+                    const newHabits = habits.map(x => x.id === h.id ? { ...x, enabled: true } : x);
+                    s.updateProfile({ customHabits: newHabits });
+                  }}
+                  className="text-xs text-gold hover:text-ink block"
+                >
+                  + {h.icon} {h.name}
+                </button>
+              ))}
+            </div>
+          </details>
+        )}
+      </div>
+
+      {/* 30-day grid heatmap */}
+      <section className="card p-5">
+        <div className="ornament label mb-3"><span>30 DAYS — ALL PRACTICES</span></div>
+        <div className="space-y-1.5">
+          {enabled.slice(0, 12).map(h => (
+            <div key={h.id} className="flex items-center gap-2">
+              <div className="w-8 text-base text-center">{h.icon}</div>
+              <div className="flex-1 flex gap-0.5">
+                {last30.map(d => {
+                  const k = dateKey(d);
+                  const hit = !!s.habitLogs[k]?.items?.[h.id];
+                  const isToday = k === todayKey();
+                  return (
+                    <div
+                      key={k}
+                      className="flex-1 h-6 rounded-sm transition-all"
+                      style={{
+                        background: hit ? '#B5895C' : '#F0E8D6',
+                        opacity: hit ? 1 : 0.6,
+                        outline: isToday ? '1px solid #1F1812' : 'none',
+                        outlineOffset: 0,
+                      }}
+                      title={`${h.name} — ${k}`}
+                    />
+                  );
+                })}
+              </div>
+              <div className="text-xs text-inkFaint w-10 text-right">{stats[h.id] || 0}/30</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <GoalsCard />
+    </div>
+  );
+};
+
+const GoalsCard = () => {
+  const s = useStore();
+  const [adding, setAdding] = useState(false);
+  const [title, setTitle] = useState('');
+  const [target, setTarget] = useState('');
+
+  const active = s.goals.filter(g => !g.done);
+  const completed = s.goals.filter(g => g.done);
+
+  return (
+    <section className="card p-5">
+      <div className="flex items-center justify-between mb-3">
+        <div className="ornament label flex-1 mr-2"><span>GOALS</span></div>
+        <button
+          onClick={() => setAdding(!adding)}
+          className="text-gold hover:text-ink p-1"
+        >
+          <Icon.Plus width="18" height="18" />
+        </button>
+      </div>
+
+      {adding && (
+        <div className="space-y-2 mb-4 p-3 rounded-lg bg-paper border border-line">
+          <input
+            className="input"
+            placeholder="What are you working on? (e.g. CME, MCAT, lift target)"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            autoFocus
+          />
+          <input
+            className="input"
+            placeholder="Target / deadline (optional)"
+            value={target}
+            onChange={(e) => setTarget(e.target.value)}
+          />
+          <div className="flex gap-2 justify-end">
+            <button className="btn-ghost" onClick={() => { setAdding(false); setTitle(''); setTarget(''); }}>Cancel</button>
+            <button
+              className="btn-primary"
+              onClick={async () => {
+                if (!title.trim()) return;
+                await s.addGoal({ title: title.trim(), target: target.trim() });
+                setTitle(''); setTarget(''); setAdding(false);
+                toast('Goal set.');
+              }}
+            >Add</button>
+          </div>
+        </div>
+      )}
+
+      {active.length === 0 && !adding && (
+        <p className="text-sm text-inkFaint italic">No goals yet. Set one — concrete, daily, public to yourself.</p>
+      )}
+
+      <div className="space-y-2">
+        {active.map(g => (
+          <div key={g.id} className="flex items-start gap-3 group">
+            <button
+              onClick={() => s.updateGoal(g.id, { done: true, doneAt: Date.now() })}
+              className="checkbox-luxe mt-0.5"
+            />
+            <div className="flex-1">
+              <div className="text-sm font-medium text-ink">{g.title}</div>
+              {g.target && <div className="text-xs text-inkFaint mt-0.5">{g.target}</div>}
+            </div>
+            <button
+              onClick={() => s.deleteGoal(g.id)}
+              className="text-inkFaint hover:text-rose opacity-0 group-hover:opacity-100 transition-opacity p-1"
+            ><Icon.Trash width="14" height="14" /></button>
+          </div>
+        ))}
+      </div>
+
+      {completed.length > 0 && (
+        <details className="mt-4">
+          <summary className="text-xs text-sage cursor-pointer">Completed ({completed.length})</summary>
+          <div className="mt-2 space-y-1">
+            {completed.map(g => (
+              <div key={g.id} className="flex items-center gap-2 text-sm text-inkFaint line-through">
+                <Icon.Check width="14" height="14" className="text-sage" />
+                {g.title}
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+    </section>
+  );
+};
+
+// ─────────────────────────────────────────────────────────────
+// FOR RIA VIEW — private space: things he's tracking *for* her
+// ─────────────────────────────────────────────────────────────
+
+const FOR_RIA_TABS = [
+  { id: 'compliments', label: 'Compliments', icon: 'Sparkle',
+    placeholder: 'What you said, or what you want to say next time you see {p}',
+    intro: 'Make {p} feel seen. Out loud. Logged here so it stays a practice, not a phase.',
+    fieldNote: 'note',
+    secondary: 'context',
+    secondaryPlaceholder: 'Where / when (optional)',
+  },
+  { id: 'loves', label: 'Things I love', icon: 'Heart',
+    placeholder: 'Something specific you love about {p}',
+    intro: 'A living list. Read it when your head clouds. Add to it when you notice something new.',
+    fieldNote: 'note',
+  },
+  { id: 'dates', label: 'Date ideas', icon: 'Calendar',
+    placeholder: 'A date idea — specific, not generic',
+    intro: 'A bank to draw from. So plans come from you, not at the last second.',
+    fieldNote: 'idea',
+    secondary: 'when',
+    secondaryPlaceholder: 'When you might do it (optional)',
+  },
+  { id: 'surprises', label: 'Surprises', icon: 'Sparkle',
+    placeholder: 'Surprise / gift / gesture you\'re planning',
+    intro: 'Effort that costs you something. Plan it ahead. Don\'t outsource the thinking.',
+    fieldNote: 'plan',
+    secondary: 'targetDate',
+    secondaryPlaceholder: 'Target date (optional)',
+  },
+  { id: 'stresses', label: 'What they\'re carrying', icon: 'Note',
+    placeholder: 'Something weighing on {p} right now',
+    intro: 'Remember what {p} is holding. Update often, ask follow-ups.',
+    fieldNote: 'note',
+  },
+];
+
+const fillPartner = (s, p) => (s || '').replaceAll('{p}', p || 'them');
+
+const ForRiaView = () => {
+  const s = useStore();
+  const [tab, setTab] = useState('compliments');
+  const [text, setText] = useState('');
+  const [extra, setExtra] = useState('');
+
+  const meta = FOR_RIA_TABS.find(t => t.id === tab);
+  const items = s.forRia[tab] || [];
+  const p = s.partnerName;
+
+  const submit = async () => {
+    if (!text.trim()) return;
+    const entry = { day: todayKey() };
+    entry[meta.fieldNote] = text.trim();
+    if (meta.secondary && extra.trim()) entry[meta.secondary] = extra.trim();
+    await s.addForRia(tab, entry);
+    setText(''); setExtra('');
+    toast('Saved.');
+  };
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <div className="ornament label mb-2"><span>FOR {(p || 'THEM').toUpperCase()}</span></div>
+        <h1 className="font-display text-3xl text-ink leading-tight">Your private notebook</h1>
+        <p className="text-sm text-inkSoft mt-1">{p} doesn't see this. It's where you keep yourself ready for {p}.</p>
+      </div>
+
+      {/* Tab pills */}
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 no-scrollbar">
+        {FOR_RIA_TABS.map(t => {
+          const I = Icon[t.icon];
+          const active = t.id === tab;
+          return (
+            <button
+              key={t.id}
+              onClick={() => { setTab(t.id); setText(''); setExtra(''); }}
+              className={cls(
+                'px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-all border',
+                active
+                  ? 'bg-ink text-paper border-ink'
+                  : 'bg-paperElev text-inkSoft border-line hover:text-ink hover:border-ink/30'
+              )}
+            >
+              <I width="14" height="14" />
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Intro */}
+      <div className="card p-5 border-l-4 border-rose">
+        <p className="text-sm text-inkSoft italic leading-relaxed">{fillPartner(meta.intro, p)}</p>
+      </div>
+
+      {/* Add form */}
+      <div className="card p-5">
+        <div className="ornament label mb-3"><span>ADD</span></div>
+        <div className="space-y-2">
+          <textarea
+            className="input min-h-[80px]"
+            placeholder={fillPartner(meta.placeholder, p)}
+            value={text}
+            onChange={e => setText(e.target.value)}
+          />
+          {meta.secondary && (
+            <input
+              className="input"
+              placeholder={meta.secondaryPlaceholder}
+              value={extra}
+              onChange={e => setExtra(e.target.value)}
+            />
+          )}
+          <div className="flex justify-end">
+            <button className="btn-primary" onClick={submit} disabled={!text.trim()}>
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* List */}
+      <div className="space-y-3">
+        <div className="ornament label"><span>{meta.label.toUpperCase()} — {items.length}</span></div>
+        {items.length === 0 && (
+          <div className="card p-6 text-center">
+            <p className="text-sm text-inkFaint italic">Nothing here yet. Start where you are.</p>
+          </div>
+        )}
+        {items.map(item => (
+          <ForRiaItem key={item.id} item={item} kind={tab} meta={meta} />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const ForRiaItem = ({ item, kind, meta }) => {
+  const s = useStore();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(item[meta.fieldNote] || '');
+  const [draftExtra, setDraftExtra] = useState(meta.secondary ? (item[meta.secondary] || '') : '');
+
+  const save = async () => {
+    const patch = {};
+    patch[meta.fieldNote] = draft.trim();
+    if (meta.secondary) patch[meta.secondary] = draftExtra.trim();
+    await s.updateForRia(kind, item.id, patch);
+    setEditing(false);
+    toast('Updated.');
+  };
+
+  return (
+    <div className="card p-4 group">
+      {editing ? (
+        <div className="space-y-2">
+          <textarea className="input min-h-[80px]" value={draft} onChange={e => setDraft(e.target.value)} />
+          {meta.secondary && (
+            <input className="input" value={draftExtra} onChange={e => setDraftExtra(e.target.value)} placeholder={meta.secondaryPlaceholder} />
+          )}
+          <div className="flex justify-end gap-2">
+            <button className="btn-ghost" onClick={() => { setEditing(false); setDraft(item[meta.fieldNote]); }}>Cancel</button>
+            <button className="btn-primary" onClick={save}>Save</button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-start gap-3">
+          <div className="flex-1 min-w-0">
+            <p className="text-sm text-ink leading-relaxed whitespace-pre-wrap">{item[meta.fieldNote]}</p>
+            {meta.secondary && item[meta.secondary] && (
+              <p className="text-xs text-inkFaint mt-1.5 italic">{item[meta.secondary]}</p>
+            )}
+            {item.day && (
+              <p className="text-[10px] text-inkFaint tracking-widest uppercase mt-2">{item.day}</p>
+            )}
+          </div>
+          <div className="flex flex-col gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
+            <button onClick={() => setEditing(true)} className="text-inkFaint hover:text-ink p-1" aria-label="Edit">
+              <Icon.Pen width="14" height="14" />
+            </button>
+            <button
+              onClick={() => { if (confirm('Delete this?')) s.deleteForRia(kind, item.id); }}
+              className="text-inkFaint hover:text-rose p-1"
+              aria-label="Delete"
+            >
+              <Icon.Trash width="14" height="14" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ─────────────────────────────────────────────────────────────
+// TOGETHER VIEW — shared space for both of you
+// ─────────────────────────────────────────────────────────────
+
+const TogetherView = () => {
+  return <CoupleSpace />;
+};
+
+const COUPLE_TABS = [
+  { id: 'calendar', label: 'Calendar', icon: 'Calendar' },
+  { id: 'places', label: 'Places', icon: 'Pin' },
+  { id: 'notes', label: 'Notes', icon: 'Quill' },
+  { id: 'memories', label: 'Memories', icon: 'Star' },
+];
+
+const CoupleSpace = () => {
+  const s = useStore();
+  const [tab, setTab] = useState('calendar');
+
+  return (
+    <div className="space-y-5">
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <div className="ornament label mb-2"><span>TOGETHER</span></div>
+          <h1 className="font-display text-3xl text-ink leading-tight">{s.couple?.name || 'Sanctuary'}</h1>
+          <p className="text-xs text-inkFaint tracking-widest uppercase mt-1">{s.roleName} & {s.partnerName}</p>
+        </div>
+        <div className="text-3xl">💛</div>
+      </div>
+
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 no-scrollbar">
+        {COUPLE_TABS.map(t => {
+          const I = Icon[t.icon];
+          const active = t.id === tab;
+          return (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={cls(
+                'px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-all border',
+                active ? 'bg-ink text-paper border-ink' : 'bg-paperElev text-inkSoft border-line hover:text-ink hover:border-ink/30'
+              )}
+            >
+              <I width="14" height="14" />
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {tab === 'calendar' && <SharedCalendar />}
+      {tab === 'places' && <SharedPlaces />}
+      {tab === 'notes' && <SharedNotes />}
+      {tab === 'memories' && <SharedMemories />}
+    </div>
+  );
+};
+
+const SharedCalendar = () => {
+  const s = useStore();
+  const [adding, setAdding] = useState(false);
+  const [title, setTitle] = useState('');
+  const [date, setDate] = useState(todayKey());
+  const [time, setTime] = useState('');
+  const [notes, setNotes] = useState('');
+
+  const today = todayKey();
+  const upcoming = s.calendar.filter(e => (e.date || '') >= today).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const past = s.calendar.filter(e => (e.date || '') < today).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+  const add = async () => {
+    if (!title.trim() || !date) return;
+    await s.addCalendarEvent({ title: title.trim(), date, time: time.trim(), notes: notes.trim() });
+    setTitle(''); setTime(''); setNotes(''); setDate(todayKey()); setAdding(false);
+    toast('Added to calendar.');
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="card p-5">
+        <div className="flex items-center justify-between mb-3">
+          <div className="ornament label"><span>UPCOMING</span></div>
+          <button onClick={() => setAdding(!adding)} className="btn-ghost text-xs px-3 py-1.5 flex items-center gap-1">
+            <Icon.Plus width="14" height="14" /> Add
+          </button>
+        </div>
+
+        {adding && (
+          <div className="space-y-2 mb-4 p-3 rounded-lg bg-paper border border-line">
+            <input className="input" placeholder="What is it? (anniversary, dinner, DAT, trip…)" value={title} onChange={e => setTitle(e.target.value)} autoFocus />
+            <div className="grid grid-cols-2 gap-2">
+              <input type="date" className="input" value={date} onChange={e => setDate(e.target.value)} />
+              <input type="time" className="input" value={time} onChange={e => setTime(e.target.value)} placeholder="Time (optional)" />
+            </div>
+            <textarea className="input min-h-[60px]" placeholder="Notes (optional)" value={notes} onChange={e => setNotes(e.target.value)} />
+            <div className="flex justify-end gap-2">
+              <button className="btn-ghost" onClick={() => setAdding(false)}>Cancel</button>
+              <button className="btn-primary" onClick={add} disabled={!title.trim()}>Save</button>
+            </div>
+          </div>
+        )}
+
+        {upcoming.length === 0 ? (
+          <p className="text-sm text-inkFaint italic">Nothing on the horizon yet.</p>
+        ) : (
+          <div className="space-y-2">
+            {upcoming.map(e => <CalendarRow key={e.id} event={e} />)}
+          </div>
+        )}
+      </div>
+
+      {past.length > 0 && (
+        <details className="card p-5">
+          <summary className="cursor-pointer text-xs text-inkSoft tracking-widest uppercase">Past · {past.length}</summary>
+          <div className="mt-3 space-y-2">
+            {past.slice(0, 30).map(e => <CalendarRow key={e.id} event={e} muted />)}
+          </div>
+        </details>
+      )}
+    </div>
+  );
+};
+
+const CalendarRow = ({ event, muted }) => {
+  const s = useStore();
+  const dt = event.date ? new Date(event.date + 'T00:00:00') : null;
+  const dayLabel = dt ? dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+  const days = dt ? daysBetween(todayKey(), event.date) : null;
+  return (
+    <div className={cls('flex items-start gap-3 p-3 rounded-lg border border-line group', muted ? 'opacity-60' : 'bg-paper')}>
+      <div className="text-center w-14 shrink-0">
+        <div className="text-[10px] tracking-widest uppercase text-inkFaint">{dt?.toLocaleDateString(undefined, { month: 'short' })}</div>
+        <div className="font-display text-2xl text-ink leading-none">{dt?.getDate()}</div>
+        {!muted && days != null && days >= 0 && (
+          <div className="text-[10px] text-gold mt-0.5">{days === 0 ? 'today' : days === 1 ? 'tomorrow' : `${days}d`}</div>
+        )}
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="font-medium text-sm text-ink">{event.title}</div>
+        <div className="text-xs text-inkFaint">{dayLabel}{event.time ? ` · ${event.time}` : ''}</div>
+        {event.notes && <div className="text-xs text-inkSoft mt-1 leading-relaxed whitespace-pre-wrap">{event.notes}</div>}
+      </div>
+      <button
+        onClick={() => { if (confirm('Delete this event?')) s.deleteCalendarEvent(event.id); }}
+        className="text-inkFaint hover:text-rose opacity-0 group-hover:opacity-100 transition-opacity p-1"
+        aria-label="Delete"
+      >
+        <Icon.Trash width="14" height="14" />
+      </button>
+    </div>
+  );
+};
+
+const SharedPlaces = () => {
+  const s = useStore();
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState('');
+  const [where, setWhere] = useState('');
+  const [why, setWhy] = useState('');
+
+  const wishlist = s.places.filter(p => !p.visited);
+  const visited = s.places.filter(p => p.visited);
+
+  const add = async () => {
+    if (!name.trim()) return;
+    await s.addPlace({ name: name.trim(), where: where.trim(), why: why.trim() });
+    setName(''); setWhere(''); setWhy(''); setAdding(false);
+    toast('Added.');
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="card p-5">
+        <div className="flex items-center justify-between mb-3">
+          <div className="ornament label"><span>BUCKET LIST</span></div>
+          <button onClick={() => setAdding(!adding)} className="btn-ghost text-xs px-3 py-1.5 flex items-center gap-1">
+            <Icon.Plus width="14" height="14" /> Add
+          </button>
+        </div>
+
+        {adding && (
+          <div className="space-y-2 mb-4 p-3 rounded-lg bg-paper border border-line">
+            <input className="input" placeholder="Place name (restaurant, city, trail…)" value={name} onChange={e => setName(e.target.value)} autoFocus />
+            <input className="input" placeholder="Where (city / area)" value={where} onChange={e => setWhere(e.target.value)} />
+            <textarea className="input min-h-[60px]" placeholder="Why this one?" value={why} onChange={e => setWhy(e.target.value)} />
+            <div className="flex justify-end gap-2">
+              <button className="btn-ghost" onClick={() => setAdding(false)}>Cancel</button>
+              <button className="btn-primary" onClick={add} disabled={!name.trim()}>Save</button>
+            </div>
+          </div>
+        )}
+
+        {wishlist.length === 0 ? (
+          <p className="text-sm text-inkFaint italic">Add somewhere you want to take her.</p>
+        ) : (
+          <div className="space-y-2">
+            {wishlist.map(p => <PlaceRow key={p.id} place={p} />)}
+          </div>
+        )}
+      </div>
+
+      {visited.length > 0 && (
+        <details className="card p-5">
+          <summary className="cursor-pointer text-xs text-inkSoft tracking-widest uppercase">Visited · {visited.length}</summary>
+          <div className="mt-3 space-y-2">
+            {visited.map(p => <PlaceRow key={p.id} place={p} />)}
+          </div>
+        </details>
+      )}
+    </div>
+  );
+};
+
+const PlaceRow = ({ place }) => {
+  const s = useStore();
+  return (
+    <div className={cls('flex items-start gap-3 p-3 rounded-lg border border-line group', place.visited ? 'opacity-60' : 'bg-paper')}>
+      <button
+        onClick={() => s.updatePlace(place.id, { visited: !place.visited, visitedAt: !place.visited ? Date.now() : null })}
+        className="mt-0.5"
+        aria-label={place.visited ? 'Mark unvisited' : 'Mark visited'}
+      >
+        {place.visited ? (
+          <div className="w-5 h-5 rounded-full bg-sage flex items-center justify-center">
+            <Icon.Check width="12" height="12" className="text-paper" />
+          </div>
+        ) : (
+          <div className="w-5 h-5 rounded-full border-2 border-inkFaint hover:border-gold" />
+        )}
+      </button>
+      <div className="flex-1 min-w-0">
+        <div className="font-medium text-sm text-ink">{place.name}</div>
+        {place.where && <div className="text-xs text-inkFaint">{place.where}</div>}
+        {place.why && <div className="text-xs text-inkSoft mt-1 leading-relaxed whitespace-pre-wrap">{place.why}</div>}
+      </div>
+      <button
+        onClick={() => { if (confirm('Delete this place?')) s.deletePlace(place.id); }}
+        className="text-inkFaint hover:text-rose opacity-0 group-hover:opacity-100 transition-opacity p-1"
+        aria-label="Delete"
+      >
+        <Icon.Trash width="14" height="14" />
+      </button>
+    </div>
+  );
+};
+
+const SharedNotes = () => {
+  const s = useStore();
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const send = async () => {
+    if (!text.trim()) return;
+    setBusy(true);
+    await s.addSharedNote({ body: text.trim() });
+    setText('');
+    setBusy(false);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="card p-5 border-l-4 border-rose">
+        <p className="text-sm text-inkSoft italic leading-relaxed">
+          A shared notebook. Love letters, things you noticed, voice you don't always have in person. Both of you can read and write here.
+        </p>
+      </div>
+
+      <div className="card p-5">
+        <div className="ornament label mb-3"><span>WRITE</span></div>
+        <textarea
+          className="input min-h-[100px]"
+          placeholder="Write something to her, or for both of you to keep…"
+          value={text}
+          onChange={e => setText(e.target.value)}
+        />
+        <div className="flex justify-end mt-2">
+          <button className="btn-primary flex items-center gap-2" onClick={send} disabled={!text.trim() || busy}>
+            <Icon.Send width="14" height="14" />
+            Send
+          </button>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        {s.sharedNotes.length === 0 && (
+          <div className="card p-6 text-center">
+            <p className="text-sm text-inkFaint italic">No notes yet.</p>
+          </div>
+        )}
+        {s.sharedNotes.map(n => {
+          const isMe = n.authorRole === s.role;
+          return (
+            <div key={n.id} className={cls('card p-4 group', isMe ? 'border-l-4 border-gold' : 'border-l-4 border-rose')}>
+              <div className="flex items-start justify-between mb-2 gap-2">
+                <span className="text-[10px] tracking-widest uppercase text-inkFaint">
+                  {isMe ? 'You' : (n.authorName || 'Her')}
+                  {n.createdAt?.toDate && ' · ' + n.createdAt.toDate().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                </span>
+                {isMe && (
+                  <button
+                    onClick={() => { if (confirm('Delete this note?')) s.deleteSharedNote(n.id); }}
+                    className="text-inkFaint hover:text-rose opacity-0 group-hover:opacity-100 transition-opacity p-0.5"
+                    aria-label="Delete"
+                  >
+                    <Icon.Trash width="12" height="12" />
+                  </button>
+                )}
+              </div>
+              <p className="text-sm text-ink leading-relaxed whitespace-pre-wrap">{n.body}</p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+const SharedMemories = () => {
+  const s = useStore();
+  const [adding, setAdding] = useState(false);
+  const [title, setTitle] = useState('');
+  const [date, setDate] = useState(todayKey());
+  const [body, setBody] = useState('');
+
+  const add = async () => {
+    if (!title.trim()) return;
+    await s.addMemory({ title: title.trim(), date, body: body.trim() });
+    setTitle(''); setDate(todayKey()); setBody(''); setAdding(false);
+    toast('Saved.');
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="card p-5">
+        <div className="flex items-center justify-between mb-3">
+          <div className="ornament label"><span>MEMORIES</span></div>
+          <button onClick={() => setAdding(!adding)} className="btn-ghost text-xs px-3 py-1.5 flex items-center gap-1">
+            <Icon.Plus width="14" height="14" /> Add
+          </button>
+        </div>
+
+        {adding && (
+          <div className="space-y-2 mb-4 p-3 rounded-lg bg-paper border border-line">
+            <input className="input" placeholder="What happened?" value={title} onChange={e => setTitle(e.target.value)} autoFocus />
+            <input type="date" className="input" value={date} onChange={e => setDate(e.target.value)} />
+            <textarea className="input min-h-[80px]" placeholder="Tell the story…" value={body} onChange={e => setBody(e.target.value)} />
+            <div className="flex justify-end gap-2">
+              <button className="btn-ghost" onClick={() => setAdding(false)}>Cancel</button>
+              <button className="btn-primary" onClick={add} disabled={!title.trim()}>Save</button>
+            </div>
+          </div>
+        )}
+
+        {s.memories.length === 0 ? (
+          <p className="text-sm text-inkFaint italic">Save the moments worth keeping.</p>
+        ) : (
+          <div className="space-y-3">
+            {s.memories.map(m => (
+              <div key={m.id} className="p-4 rounded-lg bg-paper border border-line group">
+                <div className="flex items-start justify-between gap-2 mb-1">
+                  <div className="font-display text-lg text-ink leading-tight">{m.title}</div>
+                  <button
+                    onClick={() => { if (confirm('Delete this memory?')) s.deleteMemory(m.id); }}
+                    className="text-inkFaint hover:text-rose opacity-0 group-hover:opacity-100 transition-opacity p-1 shrink-0"
+                    aria-label="Delete"
+                  >
+                    <Icon.Trash width="12" height="12" />
+                  </button>
+                </div>
+                <div className="text-[10px] tracking-widest uppercase text-inkFaint mb-2">
+                  {m.date && new Date(m.date + 'T00:00:00').toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}
+                  {m.addedByName && ` · ${m.addedByName}`}
+                </div>
+                {m.body && <p className="text-sm text-inkSoft leading-relaxed whitespace-pre-wrap">{m.body}</p>}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ─────────────────────────────────────────────────────────────
+// JOURNAL VIEW — mood, reflection, triggers, apologies
+// ─────────────────────────────────────────────────────────────
+
+const JOURNAL_TABS = [
+  { id: 'mood', label: 'Mood', icon: 'Heart' },
+  { id: 'journal', label: 'Journal', icon: 'Pen' },
+  { id: 'triggers', label: 'Triggers', icon: 'Pause' },
+  { id: 'apologies', label: 'Apologies', icon: 'Note' },
+];
+
+const JournalView = () => {
+  const [tab, setTab] = useState('mood');
+  return (
+    <div className="space-y-5">
+      <div>
+        <div className="ornament label mb-2"><span>REFLECT</span></div>
+        <h1 className="font-display text-3xl text-ink leading-tight">Look at yourself honestly.</h1>
+        <p className="text-sm text-inkSoft mt-1">Notice the patterns. Catch the moments. Own the slips.</p>
+      </div>
+
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 no-scrollbar">
+        {JOURNAL_TABS.map(t => {
+          const I = Icon[t.icon];
+          const active = t.id === tab;
+          return (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={cls(
+                'px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-all border',
+                active ? 'bg-ink text-paper border-ink' : 'bg-paperElev text-inkSoft border-line hover:text-ink hover:border-ink/30'
+              )}
+            >
+              <I width="14" height="14" />
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {tab === 'mood' && <MoodPanel />}
+      {tab === 'journal' && <FreeJournalPanel />}
+      {tab === 'triggers' && <TriggersPanel />}
+      {tab === 'apologies' && <ApologiesPanel />}
+    </div>
+  );
+};
+
+const MoodPanel = () => {
+  const s = useStore();
+  const today = todayKey();
+  const todays = s.moodLogs[today];
+  const [selected, setSelected] = useState(todays?.value ?? null);
+  const [note, setNote] = useState(todays?.note || '');
+
+  useEffect(() => {
+    setSelected(s.moodLogs[today]?.value ?? null);
+    setNote(s.moodLogs[today]?.note || '');
+  }, [s.moodLogs[today]?.value, s.moodLogs[today]?.note]);
+
+  const save = async () => {
+    if (selected == null) return;
+    await s.setMood(today, selected, note);
+    toast('Logged.');
+  };
+
+  const last14 = lastNDays(14).map(d => {
+    const k = dateKey(d);
+    return { date: k, log: s.moodLogs[k] };
+  });
+  const moodHist = last14.filter(x => x.log).map(x => x.log.value);
+  const avg = moodHist.length ? (moodHist.reduce((a, b) => a + b, 0) / moodHist.length) : null;
+
+  return (
+    <div className="space-y-4">
+      <div className="card p-6">
+        <div className="ornament label mb-3"><span>TODAY</span></div>
+        <p className="text-sm text-inkSoft mb-4">How are you, honestly?</p>
+        <div className="flex justify-between items-stretch gap-1.5 mb-4">
+          {MOOD_OPTIONS.map(opt => {
+            const active = selected === opt.value;
+            return (
+              <button
+                key={opt.value}
+                onClick={() => setSelected(opt.value)}
+                className={cls(
+                  'flex-1 flex flex-col items-center justify-center py-3 rounded-lg border transition-all',
+                  active ? 'bg-ink text-paper border-ink scale-105' : 'bg-paper border-line text-inkSoft hover:border-ink/30'
+                )}
+              >
+                <div className="text-2xl mb-1">{opt.emoji}</div>
+                <div className="text-[10px] tracking-wider uppercase">{opt.label}</div>
+              </button>
+            );
+          })}
+        </div>
+        <textarea
+          className="input min-h-[80px]"
+          placeholder="What's behind it? (optional)"
+          value={note}
+          onChange={e => setNote(e.target.value)}
+        />
+        <div className="flex justify-end mt-2">
+          <button className="btn-primary" onClick={save} disabled={selected == null}>
+            {todays ? 'Update' : 'Log mood'}
+          </button>
+        </div>
+      </div>
+
+      <div className="card p-5">
+        <div className="ornament label mb-3"><span>LAST 14 DAYS</span></div>
+        {avg != null && (
+          <p className="text-xs text-inkSoft mb-3">Average · <span className="text-ink font-medium">{avg.toFixed(1)} / 5</span></p>
+        )}
+        <div className="flex items-end justify-between h-24 gap-1">
+          {last14.map(({ date, log }) => {
+            const v = log?.value;
+            const h = v ? (v / 5) * 100 : 4;
+            const colors = ['bg-rose/60', 'bg-rose/40', 'bg-inkFaint/40', 'bg-sage/60', 'bg-gold/70'];
+            const color = v ? colors[v - 1] : 'bg-inkFaint/15';
+            return (
+              <div key={date} className="flex-1 flex flex-col items-center justify-end">
+                <div className={cls('w-full rounded-sm', color)} style={{ height: `${h}%`, minHeight: '4px' }} title={`${date}: ${v || 'no log'}`} />
+              </div>
+            );
+          })}
+        </div>
+        <div className="flex justify-between text-[10px] text-inkFaint mt-1.5 tracking-wider">
+          <span>{last14[0].date.slice(5)}</span>
+          <span>{last14[last14.length - 1].date.slice(5)}</span>
+        </div>
+      </div>
+
+      <div className="card p-5">
+        <div className="ornament label mb-3"><span>HISTORY</span></div>
+        <div className="space-y-2 max-h-96 overflow-auto">
+          {last14.filter(x => x.log).reverse().map(({ date, log }) => {
+            const opt = MOOD_OPTIONS.find(m => m.value === log.value);
+            return (
+              <div key={date} className="flex items-start gap-3 p-2 rounded-lg hover:bg-paper">
+                <div className="text-2xl">{opt?.emoji}</div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-xs tracking-widest uppercase text-inkFaint">{date}</div>
+                  <div className="text-sm text-ink">{opt?.label}</div>
+                  {log.note && <div className="text-xs text-inkSoft mt-1 leading-relaxed">{log.note}</div>}
+                </div>
+              </div>
+            );
+          })}
+          {last14.filter(x => x.log).length === 0 && (
+            <p className="text-sm text-inkFaint italic">No mood logs yet.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const FreeJournalPanel = () => {
+  const s = useStore();
+  const [body, setBody] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const save = async () => {
+    if (!body.trim()) return;
+    setBusy(true);
+    await s.addJournal({ kind: 'free', body: body.trim() });
+    setBody('');
+    setBusy(false);
+    toast('Saved.');
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="card p-5">
+        <div className="ornament label mb-3"><span>WRITE</span></div>
+        <textarea
+          className="input min-h-[160px]"
+          placeholder="Anything. The good, the ugly, the half-formed thoughts. No filter."
+          value={body}
+          onChange={e => setBody(e.target.value)}
+        />
+        <div className="flex justify-end mt-2">
+          <button className="btn-primary" onClick={save} disabled={!body.trim() || busy}>Save entry</button>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div className="ornament label"><span>ENTRIES — {s.journal.length}</span></div>
+        {s.journal.length === 0 && (
+          <div className="card p-6 text-center">
+            <p className="text-sm text-inkFaint italic">No entries yet.</p>
+          </div>
+        )}
+        {s.journal.map(entry => (
+          <div key={entry.id} className="card p-4 group">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[10px] tracking-widest uppercase text-inkFaint">
+                {entry.createdAt?.toDate ? entry.createdAt.toDate().toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'just now'}
+                {entry.kind === 'prompt' && ' · prompt'}
+              </span>
+              <button
+                onClick={() => { if (confirm('Delete this entry?')) s.deleteJournal(entry.id); }}
+                className="text-inkFaint hover:text-rose opacity-0 group-hover:opacity-100 transition-opacity p-1"
+                aria-label="Delete"
+              >
+                <Icon.Trash width="12" height="12" />
+              </button>
+            </div>
+            {entry.prompt && (
+              <p className="text-xs italic text-inkSoft mb-2 font-display">"{entry.prompt}"</p>
+            )}
+            <p className="text-sm text-ink leading-relaxed whitespace-pre-wrap">{entry.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const TriggersPanel = () => {
+  const s = useStore();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="space-y-4">
+      <div className="card p-5 border-l-4 border-rose">
+        <p className="text-sm text-inkSoft italic leading-relaxed">
+          A trigger log is for the moment between feeling and reaction. The pause is where the work happens. Log it whether you handled it well or not — both teach you.
+        </p>
+      </div>
+
+      <button onClick={() => setOpen(true)} className="btn-primary w-full flex items-center justify-center gap-2">
+        <Icon.Plus width="16" height="16" /> Log a trigger
+      </button>
+
+      <div className="space-y-3">
+        <div className="ornament label"><span>LOGS — {s.triggers.length}</span></div>
+        {s.triggers.length === 0 && (
+          <div className="card p-6 text-center">
+            <p className="text-sm text-inkFaint italic">Nothing logged yet. The first one is the hardest.</p>
+          </div>
+        )}
+        {s.triggers.map(t => (
+          <div key={t.id} className="card p-4 group">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[10px] tracking-widest uppercase text-inkFaint">
+                {t.createdAt?.toDate ? t.createdAt.toDate().toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'recent'}
+                {t.handled && <span className="ml-2 text-sage">· caught it</span>}
+                {t.handled === false && <span className="ml-2 text-rose">· slipped</span>}
+              </span>
+              <button
+                onClick={() => { if (confirm('Delete this trigger log?')) s.deleteTrigger(t.id); }}
+                className="text-inkFaint hover:text-rose opacity-0 group-hover:opacity-100 transition-opacity p-1"
+                aria-label="Delete"
+              >
+                <Icon.Trash width="12" height="12" />
+              </button>
+            </div>
+            <div className="space-y-2 text-sm">
+              {t.what && <div><span className="text-[10px] tracking-widest uppercase text-inkFaint mr-2">happened</span><span className="text-ink">{t.what}</span></div>}
+              {t.felt && <div><span className="text-[10px] tracking-widest uppercase text-inkFaint mr-2">felt</span><span className="text-inkSoft">{t.felt}</span></div>}
+              {t.thought && <div><span className="text-[10px] tracking-widest uppercase text-inkFaint mr-2">thought</span><span className="text-inkSoft">{t.thought}</span></div>}
+              {t.did && <div><span className="text-[10px] tracking-widest uppercase text-inkFaint mr-2">did</span><span className="text-inkSoft">{t.did}</span></div>}
+              {t.next && <div><span className="text-[10px] tracking-widest uppercase text-inkFaint mr-2">next time</span><span className="text-gold">{t.next}</span></div>}
+              {t.lesson && <div className="pt-2 border-t border-line"><span className="text-[10px] tracking-widest uppercase text-inkFaint mr-2">lesson</span><span className="text-ink italic">{t.lesson}</span></div>}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <TriggerLogModal open={open} onClose={() => setOpen(false)} />
+    </div>
+  );
+};
+
+const ApologiesPanel = () => {
+  const s = useStore();
+  const [adding, setAdding] = useState(false);
+  const [what, setWhat] = useState('');
+  const [who, setWho] = useState('');
+  const [pattern, setPattern] = useState('');
+  const [commitment, setCommitment] = useState('');
+  const [apologized, setApologized] = useState(false);
+
+  const submit = async () => {
+    if (!what.trim()) return;
+    await s.addApology({
+      what: what.trim(),
+      who: who.trim(),
+      pattern: pattern.trim(),
+      commitment: commitment.trim(),
+      apologized,
+    });
+    setWhat(''); setWho(''); setPattern(''); setCommitment(''); setApologized(false);
+    setAdding(false);
+    toast('Logged. The point is the pattern, not the punishment.');
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="card p-5 border-l-4 border-gold">
+        <p className="text-sm text-inkSoft italic leading-relaxed">
+          When you mess up — log it. Not to flagellate yourself, but to see the pattern clearly enough to break it. Apologize first, in person. Then write it here.
+        </p>
+      </div>
+
+      {!adding && (
+        <button onClick={() => setAdding(true)} className="btn-primary w-full flex items-center justify-center gap-2">
+          <Icon.Plus width="16" height="16" /> Log a mistake
+        </button>
+      )}
+
+      {adding && (
+        <div className="card p-5 space-y-3">
+          <div className="ornament label"><span>OWN IT</span></div>
+          <div>
+            <label className="text-[10px] tracking-widest uppercase text-inkFaint">What happened</label>
+            <textarea className="input min-h-[80px] mt-1" placeholder="Describe what you did. No softening." value={what} onChange={e => setWhat(e.target.value)} />
+          </div>
+          <div>
+            <label className="text-[10px] tracking-widest uppercase text-inkFaint">Who was hurt</label>
+            <input className="input mt-1" placeholder={`${s.partnerName || 'Partner'}, family, a friend, yourself…`} value={who} onChange={e => setWho(e.target.value)} />
+          </div>
+          <div>
+            <label className="text-[10px] tracking-widest uppercase text-inkFaint">The pattern underneath</label>
+            <textarea className="input min-h-[60px] mt-1" placeholder="What part of you drove this? What's the pattern?" value={pattern} onChange={e => setPattern(e.target.value)} />
+          </div>
+          <div>
+            <label className="text-[10px] tracking-widest uppercase text-inkFaint">Commitment</label>
+            <textarea className="input min-h-[60px] mt-1" placeholder="What you'll do differently. Specific." value={commitment} onChange={e => setCommitment(e.target.value)} />
+          </div>
+          <label className="flex items-center gap-2 text-sm text-inkSoft cursor-pointer">
+            <input type="checkbox" checked={apologized} onChange={e => setApologized(e.target.checked)} className="w-4 h-4 accent-ink" />
+            I've apologized to them, in person or honestly
+          </label>
+          <div className="flex justify-end gap-2 pt-2">
+            <button className="btn-ghost" onClick={() => setAdding(false)}>Cancel</button>
+            <button className="btn-primary" onClick={submit} disabled={!what.trim()}>Save</button>
+          </div>
+        </div>
+      )}
+
+      <div className="space-y-3">
+        <div className="ornament label"><span>LOGS — {s.apologies.length}</span></div>
+        {s.apologies.length === 0 && !adding && (
+          <div className="card p-6 text-center">
+            <p className="text-sm text-inkFaint italic">An empty list isn't proof you haven't slipped — it's proof you haven't logged.</p>
+          </div>
+        )}
+        {s.apologies.map(a => (
+          <div key={a.id} className="card p-4">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[10px] tracking-widest uppercase text-inkFaint">
+                {a.createdAt?.toDate ? a.createdAt.toDate().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'recent'}
+                {a.who && <span className="ml-2">· {a.who}</span>}
+              </span>
+              {a.apologized && <span className="text-[10px] text-sage tracking-widest uppercase">✓ APOLOGIZED</span>}
+            </div>
+            <div className="space-y-2 text-sm">
+              <div><span className="text-[10px] tracking-widest uppercase text-inkFaint mr-2">what</span><span className="text-ink">{a.what}</span></div>
+              {a.pattern && <div><span className="text-[10px] tracking-widest uppercase text-inkFaint mr-2">pattern</span><span className="text-inkSoft italic">{a.pattern}</span></div>}
+              {a.commitment && <div className="pt-2 border-t border-line"><span className="text-[10px] tracking-widest uppercase text-inkFaint mr-2">commitment</span><span className="text-gold">{a.commitment}</span></div>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ─────────────────────────────────────────────────────────────
+// TRIGGER LOG MODAL
+// ─────────────────────────────────────────────────────────────
+
+const TriggerLogModal = ({ open, onClose }) => {
+  const s = useStore();
+  const [what, setWhat] = useState('');
+  const [felt, setFelt] = useState('');
+  const [thought, setThought] = useState('');
+  const [did, setDid] = useState('');
+  const [next, setNext] = useState('');
+  const [lesson, setLesson] = useState('');
+  const [handled, setHandled] = useState(null);
+
+  useEffect(() => {
+    if (open) {
+      setWhat(''); setFelt(''); setThought(''); setDid(''); setNext(''); setLesson(''); setHandled(null);
+    }
+  }, [open]);
+
+  const submit = async () => {
+    if (!what.trim()) return;
+    await s.addTrigger({
+      what: what.trim(), felt: felt.trim(), thought: thought.trim(),
+      did: did.trim(), next: next.trim(), lesson: lesson.trim(),
+      handled,
+    });
+    onClose();
+    toast('Logged. Notice the pattern.');
+  };
+
+  return (
+    <Modal open={open} onClose={onClose} title="Log this moment">
+      <p className="text-sm text-inkSoft italic mb-5 leading-relaxed">
+        The space between the feeling and the action — that's where you change. Walk through it.
+      </p>
+
+      <div className="space-y-3">
+        <div>
+          <label className="text-[10px] tracking-widest uppercase text-inkFaint">What happened</label>
+          <textarea className="input mt-1 min-h-[60px]" autoFocus value={what} onChange={e => setWhat(e.target.value)} placeholder="The actual situation, briefly." />
+        </div>
+        <div>
+          <label className="text-[10px] tracking-widest uppercase text-inkFaint">What you felt (in your body)</label>
+          <input className="input mt-1" value={felt} onChange={e => setFelt(e.target.value)} placeholder="Tight chest, hot face, racing thoughts…" />
+        </div>
+        <div>
+          <label className="text-[10px] tracking-widest uppercase text-inkFaint">The thought that ran through</label>
+          <input className="input mt-1" value={thought} onChange={e => setThought(e.target.value)} placeholder="The story your head was telling you." />
+        </div>
+        <div>
+          <label className="text-[10px] tracking-widest uppercase text-inkFaint">What you did</label>
+          <input className="input mt-1" value={did} onChange={e => setDid(e.target.value)} placeholder="Honest answer." />
+        </div>
+        <div>
+          <label className="text-[10px] tracking-widest uppercase text-inkFaint">Did you catch it?</label>
+          <div className="flex gap-2 mt-1">
+            <button
+              onClick={() => setHandled(true)}
+              className={cls('flex-1 py-2 rounded-lg border text-sm transition-all',
+                handled === true ? 'bg-sage text-paper border-sage' : 'bg-paper border-line text-inkSoft hover:border-sage')}
+            >Caught it</button>
+            <button
+              onClick={() => setHandled(false)}
+              className={cls('flex-1 py-2 rounded-lg border text-sm transition-all',
+                handled === false ? 'bg-rose text-paper border-rose' : 'bg-paper border-line text-inkSoft hover:border-rose')}
+            >Slipped</button>
+          </div>
+        </div>
+        <div>
+          <label className="text-[10px] tracking-widest uppercase text-inkFaint">Next time</label>
+          <textarea className="input mt-1 min-h-[60px]" value={next} onChange={e => setNext(e.target.value)} placeholder="Specifically — what you'll do instead." />
+        </div>
+        <div>
+          <label className="text-[10px] tracking-widest uppercase text-inkFaint">Lesson</label>
+          <input className="input mt-1" value={lesson} onChange={e => setLesson(e.target.value)} placeholder="One sentence to remember." />
+        </div>
+      </div>
+
+      <div className="flex justify-end gap-2 mt-5">
+        <button className="btn-ghost" onClick={onClose}>Cancel</button>
+        <button className="btn-primary" onClick={submit} disabled={!what.trim()}>Save</button>
+      </div>
+    </Modal>
+  );
+};
+
+// ─────────────────────────────────────────────────────────────
+// SETTINGS MODAL
+// ─────────────────────────────────────────────────────────────
+
+const SettingsModal = ({ open, onClose, onSwitchUser }) => {
+  const s = useStore();
+  const [displayName, setDisplayName] = useState(s.profile?.displayName || '');
+  const [partnerName, setPartnerName] = useState(s.profile?.partnerName || '');
+  const [datDate, setDatDate] = useState(s.profile?.datDate || DAT_DEFAULT);
+  const [vowDate, setVowDate] = useState(s.profile?.vowDate || COMMITMENT_DATE);
+
+  useEffect(() => {
+    if (open) {
+      setDisplayName(s.profile?.displayName || s.roleName || '');
+      setPartnerName(s.profile?.partnerName || s.partnerName || '');
+      setDatDate(s.profile?.datDate || DAT_DEFAULT);
+      setVowDate(s.profile?.vowDate || COMMITMENT_DATE);
+    }
+  }, [open, s.profile]);
+
+  const saveProfile = async () => {
+    await s.updateProfile({
+      displayName: displayName.trim() || s.roleName,
+      partnerName: partnerName.trim() || s.partnerName,
+      datDate, vowDate,
+    });
+    toast('Saved.');
+  };
+
+  const switchUser = () => {
+    onClose();
+    onSwitchUser();
+  };
+
+  const resetConfig = () => {
+    if (!confirm('Reset Firebase configuration? You\'ll need to paste it again.')) return;
+    localStorage.removeItem('sanctuary_firebase_config');
+    location.reload();
+  };
+
+  return (
+    <Modal open={open} onClose={onClose} title="Settings">
+      <div className="space-y-5">
+        {/* Profile */}
+        <div className="space-y-3">
+          <div className="ornament label"><span>YOU</span></div>
+          <p className="text-xs text-inkFaint">
+            Signed in as <span className="text-ink font-medium">{s.roleName}</span>
+          </p>
+          <div>
+            <label className="text-[10px] tracking-widest uppercase text-inkFaint">Your name</label>
+            <input className="input mt-1" value={displayName} onChange={e => setDisplayName(e.target.value)} />
+          </div>
+          <div>
+            <label className="text-[10px] tracking-widest uppercase text-inkFaint">Partner's name</label>
+            <input className="input mt-1" value={partnerName} onChange={e => setPartnerName(e.target.value)} />
+          </div>
+          <div>
+            <label className="text-[10px] tracking-widest uppercase text-inkFaint">Vow date</label>
+            <input type="date" className="input mt-1" value={vowDate} onChange={e => setVowDate(e.target.value)} />
+            <p className="text-[10px] text-inkFaint mt-1">The day the letter was written. Used to count days kept.</p>
+          </div>
+          <div>
+            <label className="text-[10px] tracking-widest uppercase text-inkFaint">DAT date</label>
+            <input type="date" className="input mt-1" value={datDate} onChange={e => setDatDate(e.target.value)} />
+          </div>
+          <button className="btn-primary w-full" onClick={saveProfile}>Save</button>
+        </div>
+
+        {/* Switch user */}
+        <div className="pt-4 border-t border-line space-y-2">
+          <div className="ornament label"><span>SESSION</span></div>
+          <button className="btn-ghost w-full flex items-center justify-center gap-2" onClick={switchUser}>
+            <Icon.Logout width="14" height="14" /> Switch user
+          </button>
+          <p className="text-[10px] text-inkFaint italic text-center">Returns to the picker. Your data stays.</p>
+        </div>
+
+        {/* Config */}
+        <div className="pt-4 border-t border-line space-y-2">
+          <div className="ornament label"><span>CONFIG</span></div>
+          <button className="btn-ghost w-full text-rose hover:bg-rose/10" onClick={resetConfig}>
+            Reset Firebase config
+          </button>
+        </div>
+
+        <div className="pt-4 border-t border-line text-center">
+          <p className="text-[10px] text-inkFaint italic font-display">
+            "Be the man she deserves. Every day."
+          </p>
+        </div>
+      </div>
+    </Modal>
+  );
+};
+
+// ─────────────────────────────────────────────────────────────
+// APP ROOT — config gate, auth gate, store, shell
+// ─────────────────────────────────────────────────────────────
+
+// ─────────────────────────────────────────────────────────────
+// ROLE PICKER — "Who's here?"
+// ─────────────────────────────────────────────────────────────
+
+const ROLES = [
+  { id: 'neel',  name: 'Neel', emoji: '🕊', subtitle: 'Your private notebook & vows' },
+  { id: 'ria',   name: 'Ria',  emoji: '🌹', subtitle: 'Your private notebook & vows' },
+];
+
+const RolePicker = ({ onPick }) => {
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center px-6 py-12 grain">
+      <div className="text-center mb-10">
+        <div className="font-display text-5xl text-ink leading-none mb-3">Sanctuary</div>
+        <div className="ornament label inline-block"><span>WHO'S HERE</span></div>
+      </div>
+
+      <div className="w-full max-w-md space-y-3">
+        {ROLES.map(r => {
+          const partner = ROLES.find(x => x.id !== r.id);
+          return (
+            <button
+              key={r.id}
+              onClick={() => onPick(r.id)}
+              className="w-full card p-6 text-left hover:border-gold/60 hover:shadow-lg transition-all group"
+            >
+              <div className="flex items-center gap-4">
+                <div className="text-4xl">{r.emoji}</div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-display text-2xl text-ink leading-tight">{r.name}</div>
+                  <div className="text-xs text-inkFaint mt-0.5 italic">For {r.name}'s eyes only</div>
+                </div>
+                <Icon.ArrowRight width="18" height="18" className="text-inkFaint group-hover:text-gold transition-colors" />
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      <p className="text-[10px] text-inkFaint italic tracking-widest uppercase mt-10 text-center max-w-md">
+        Pick honestly. The shared space is the same for both of you. The private spaces are not.
+      </p>
+    </div>
+  );
+};
+
+// ─────────────────────────────────────────────────────────────
+// APP ROOT — config gate, anon auth, role picker, store, shell
+// ─────────────────────────────────────────────────────────────
+
+const App = () => {
+  const [config, setConfig] = useState(loadFirebaseConfig());
+  const [fb, setFb] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [authError, setAuthError] = useState(null);
+  const [role, setRole] = useState(null);
+
+  // Init Firebase
+  useEffect(() => {
+    if (!config) return;
+    try {
+      const instance = initFirebase(config);
+      setFb(instance);
+      setAuthError(null);
+    } catch (e) {
+      console.error('Firebase init failed', e);
+      setAuthError(e.message || 'Failed to initialize Firebase. Check your config.');
+    }
+  }, [config]);
+
+  // Anonymous sign-in (silent — just satisfies Firestore rules)
+  useEffect(() => {
+    if (!fb) return;
+    const unsub = fb.auth.onAuthStateChanged(u => {
+      if (u) {
+        setAuthReady(true);
+      } else {
+        fb.auth.signInAnonymously().catch(e => {
+          console.error('Anon sign-in failed', e);
+          setAuthError('Could not sign in anonymously. Make sure Anonymous auth is enabled in your Firebase project (Authentication → Sign-in method → Anonymous → Enable).');
+        });
+      }
+    });
+    return unsub;
+  }, [fb]);
+
+  // No config yet → setup screen
+  if (!config) {
+    return <SetupScreen onSaved={(cfg) => { saveFirebaseConfig(cfg); setConfig(cfg); }} />;
+  }
+
+  // Init or auth error
+  if (authError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <div className="card p-6 max-w-md text-center">
+          <div className="text-3xl mb-3">⚠</div>
+          <p className="text-sm text-ink mb-3 leading-relaxed">{authError}</p>
+          <button className="btn-primary" onClick={() => {
+            localStorage.removeItem('sanctuary_firebase_config');
+            location.reload();
+          }}>Reset config</button>
+        </div>
+      </div>
+    );
+  }
+
+  // Waiting for Firebase
+  if (!fb || !authReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="font-display text-3xl text-ink mb-2">Sanctuary</div>
+          <div className="text-xs text-inkFaint tracking-widest uppercase">Loading…</div>
+        </div>
+      </div>
+    );
+  }
+
+  // No role picked yet → picker
+  if (!role) {
+    return <RolePicker onPick={setRole} />;
+  }
+
+  // Signed-in & role chosen
+  const me = ROLES.find(r => r.id === role);
+  const partner = ROLES.find(r => r.id !== role);
+
+  return (
+    <StoreProvider
+      key={role}
+      role={role}
+      roleName={me.name}
+      partnerRole={partner.id}
+      partnerName={partner.name}
+      db={fb.db}
+    >
+      <AppShell onSwitchUser={() => setRole(null)} />
+    </StoreProvider>
+  );
+};
+
+// Mount
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+
+</script>
+</body>
+</html>
